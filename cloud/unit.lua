@@ -1,15 +1,17 @@
--- 云端单位表现：y3.cloud.unit
--- 收到全量与增量后创建 / 移除表现单位、写入属性、执行移动命令；并把寻路中的位置回传云端
-
 ---@class Cloud.Unit.Data
 ---@field key py.UnitKey 物编单位 key
 ---@field x number
 ---@field y number
 ---@field face? number 朝向
 ---@field owner? integer 归属玩家 id
+---@field buffs? table[] buff 快照（全量拉取时带）
 
 ---@class Cloud.Unit
-local M = {}
+---@field uid integer 云端单位 id
+---@field unit Unit 对应的引擎单位
+---@field buffs table<integer, Cloud.Buff> 按云端 buff id 存放
+---@field pathing? boolean 正在寻路（用于开始/结束上报）
+local M = Class 'Cloud.Unit'
 
 -- 没有归属玩家时用中立玩家创建
 local NEUTRAL_PLAYER_ID = 31
@@ -17,20 +19,131 @@ local NEUTRAL_PLAYER_ID = 31
 -- 寻路位置上报间隔（秒）
 local REPORT_INTERVAL = 0.2
 
----@type table<integer, Unit>
-local units = {}
+---@type table<integer, Cloud.Unit>
+local all = {}
 
----@type table<integer, true>
-local pathing = {}
-
----@type table<Unit, integer>
-local uid_of = setmetatable({}, { __mode = 'k' })
+---@type table<Unit, Cloud.Unit>
+local by_engine_unit = setmetatable({}, { __mode = 'k' })
 
 ---@type fun(unit: Unit, name: string, value: number): boolean?
 local hook
 
 local report_seq = 0
-local last_report_time = 0
+
+---@class Cloud.Unit.API
+y3.cloud.unit = {}
+
+---@alias Cloud.Unit.BuffListener fun(cloud_unit: Cloud.Unit, buff: Cloud.Buff, removed: boolean)
+
+---@type Cloud.Unit.BuffListener[]
+local buff_listeners = {}
+
+---@param cloud_unit Cloud.Unit
+---@param buff Cloud.Buff
+---@param removed boolean
+local function fire_buff(cloud_unit, buff, removed)
+    for i = 1, #buff_listeners do
+        xpcall(buff_listeners[i], log.error, cloud_unit, buff, removed)
+    end
+end
+
+---注册 buff 变化监听；库本身不产生任何默认表现，由业务决定怎么用
+---@param listener Cloud.Unit.BuffListener
+function y3.cloud.unit.on_buff(listener)
+    buff_listeners[#buff_listeners + 1] = listener
+end
+
+
+---@param uid integer
+---@param unit Unit
+---@return self
+function M:__init(uid, unit)
+    self.uid = uid
+    self.unit = unit
+    self.buffs = {}
+    return self
+end
+
+function M:__del()
+    local unit = self.unit
+    for _, buff in ipairs(self:get_buffs()) do
+        fire_buff(self, buff, true)
+    end
+
+    all[self.uid] = nil
+    by_engine_unit[unit] = nil
+    self.buffs = {}
+    unit:remove()
+end
+
+---移除单位：先回调 buff 移除，再销毁引擎单位
+function M:remove()
+    Delete(self)
+end
+
+---当前 buff（云端 id 倒序，新的在前）
+---@return Cloud.Buff[]
+function M:get_buffs()
+    local result = {}
+    for _, buff in y3.util.sortPairs(self.buffs, function (a, b) return a > b end) do
+        result[#result + 1] = buff
+    end
+    return result
+end
+
+---按名称找最近施加的那个实例
+---@param name string
+---@return Cloud.Buff?
+function M:find_buff(name)
+    for _, buff in ipairs(self:get_buffs()) do
+        if buff.name == name then
+            return buff
+        end
+    end
+end
+
+---写入一条 buff 变化；removed 为真时移除
+---@param entry table
+---@param removed boolean
+---@return Cloud.Buff? buff
+function M:apply_buff(entry, removed)
+    if removed then
+        local buff = self.buffs[entry.id]
+        self.buffs[entry.id] = nil
+        return buff
+    end
+
+    local buff = self.buffs[entry.id]
+    if buff then
+        buff:apply(entry)
+    else
+        buff = New 'Cloud.Buff' (entry)
+        self.buffs[entry.id] = buff
+    end
+    return buff
+end
+
+
+---取引擎单位对应的云端单位对象
+---@param unit Unit
+---@return Cloud.Unit?
+function y3.cloud.unit.get(unit)
+    return by_engine_unit[unit]
+end
+
+---取指定云端 id 的单位对象
+---@param uid integer
+---@return Cloud.Unit?
+function y3.cloud.unit.get_by_uid(uid)
+    return all[uid]
+end
+
+---设置属性钩子；返回 true 表示已由钩子处理，该属性不再写入 Y3
+---@param callback fun(unit: Unit, name: string, value: number): boolean?
+function y3.cloud.unit.set_attr_hook(callback)
+    hook = callback
+end
+
 
 ---@param unit Unit
 ---@param attrs table<string, number>?
@@ -38,7 +151,7 @@ local function apply_attrs(unit, attrs)
     if type(attrs) ~= 'table' then
         return
     end
-    for name, value in pairs(attrs) do
+    for name, value in y3.util.sortPairs(attrs) do
         local handled = hook and hook(unit, name, value)
         if not handled then
             unit:set_attr(name, value)
@@ -47,21 +160,12 @@ local function apply_attrs(unit, attrs)
 end
 
 ---@param uid integer
-local function remove(uid)
-    local unit = units[uid]
-    if not unit then
-        return
-    end
-    units[uid] = nil
-    pathing[uid] = nil
-    uid_of[unit] = nil
-    unit:remove()
-end
-
----@param uid integer
 ---@param data Cloud.Unit.Data
 local function create(uid, data)
-    remove(uid)
+    local existed = all[uid]
+    if existed then
+        existed:remove()
+    end
 
     local owner = y3.player.get_by_id(data.owner or NEUTRAL_PLAYER_ID)
     if not owner then
@@ -71,8 +175,10 @@ local function create(uid, data)
 
     local unit = y3.unit.create_unit(owner, data.key, y3.point(data.x, data.y), data.face or 0)
     unit:add_state('禁止普攻')
-    units[uid] = unit
-    uid_of[unit] = uid
+
+    local cloud_unit = New 'Cloud.Unit' (uid, unit)
+    all[uid] = cloud_unit
+    by_engine_unit[unit] = cloud_unit
 end
 
 ---@param list table<integer, Cloud.Unit.Data>?
@@ -80,7 +186,7 @@ local function apply_create(list)
     if type(list) ~= 'table' then
         return
     end
-    for uid, data in pairs(list) do
+    for uid, data in y3.util.sortPairs(list) do
         create(uid, data)
     end
 end
@@ -90,8 +196,11 @@ local function apply_remove(list)
     if type(list) ~= 'table' then
         return
     end
-    for uid in pairs(list) do
-        remove(uid)
+    for uid in y3.util.sortPairs(list) do
+        local cloud_unit = all[uid]
+        if cloud_unit then
+            cloud_unit:remove()
+        end
     end
 end
 
@@ -100,10 +209,10 @@ local function apply_attribute(list)
     if type(list) ~= 'table' then
         return
     end
-    for uid, attrs in pairs(list) do
-        local unit = units[uid]
-        if unit then
-            apply_attrs(unit, attrs)
+    for uid, attrs in y3.util.sortPairs(list) do
+        local cloud_unit = all[uid]
+        if cloud_unit then
+            apply_attrs(cloud_unit.unit, attrs)
         end
     end
 end
@@ -113,15 +222,41 @@ local function apply_command(list)
     if type(list) ~= 'table' then
         return
     end
-    for uid, command in pairs(list) do
-        local unit = units[uid]
-        if unit and type(command) == 'table' then
+    for uid, command in y3.util.sortPairs(list) do
+        local cloud_unit = all[uid]
+        if cloud_unit and type(command) == 'table' then
+            local unit = cloud_unit.unit
             if command.move_to then
                 unit:move_to_pos(y3.point(command.move_to.x, command.move_to.y, 0))
             elseif command.teleport then
                 unit:set_point(y3.point(command.teleport.x, command.teleport.y, 0), false)
             elseif command.stop then
                 unit:stop()
+            end
+        end
+    end
+end
+
+---@param list table?
+local function apply_buff_list(list)
+    if type(list) ~= 'table' then
+        return
+    end
+
+    for _, entry in ipairs(list.set or {}) do
+        local cloud_unit = all[entry.uid]
+        local buff = cloud_unit and cloud_unit:apply_buff(entry, false)
+        if buff then
+            fire_buff(cloud_unit, buff, false)
+        end
+    end
+
+    for _, entry in ipairs(list.remove or {}) do
+        local cloud_unit = all[entry.uid]
+        if cloud_unit then
+            local buff = cloud_unit:apply_buff(entry, true)
+            if buff then
+                fire_buff(cloud_unit, buff, true)
             end
         end
     end
@@ -136,6 +271,7 @@ local function on_sync(data)
     apply_remove(data.remove)
     apply_attribute(data.attribute)
     apply_command(data.command)
+    apply_buff_list(data.buff)
 end
 
 y3.cloud.rpc.register('$Unit.Sync', on_sync)
@@ -151,17 +287,29 @@ local function pull()
         if type(list) ~= 'table' then
             return
         end
-        for uid in pairs(units) do
+        for uid, cloud_unit in y3.util.sortPairs(all) do
             if not list[uid] then
-                remove(uid)
+                cloud_unit:remove()
             end
         end
         apply_create(list)
         apply_attribute(data.attribute)
+        for uid, item in y3.util.sortPairs(list) do
+            local cloud_unit = all[uid]
+            if cloud_unit then
+                for _, buff in ipairs(item.buffs or {}) do
+                    local applied = cloud_unit:apply_buff(buff, false)
+                    if applied then
+                        fire_buff(cloud_unit, applied, false)
+                    end
+                end
+            end
+        end
     end)
 end
 
 y3.cloud.on_ready(pull)
+
 
 ---@param unit Unit
 ---@return { x: number, y: number }
@@ -209,32 +357,32 @@ local function report_units()
             return
         end
 
-        local move_list = {}
-        local stop_list = {}
+        local moving = {}
+        local stopped = {}
 
-        for uid, unit in pairs(units) do
+        for uid, cloud_unit in y3.util.sortPairs(all) do
+            local unit = cloud_unit.unit
             if not IsValid(unit) then
-                pathing[uid] = nil
+                cloud_unit.pathing = nil
             elseif unit:is_moving() then
-                move_list[uid] = unit_pos(unit)
-                pathing[uid] = true
-            elseif pathing[uid] then
-                pathing[uid] = nil
-                stop_list[uid] = unit_pos(unit)
+                moving[uid] = unit_pos(unit)
+                cloud_unit.pathing = true
+            elseif cloud_unit.pathing then
+                cloud_unit.pathing = nil
+                stopped[uid] = unit_pos(unit)
             end
         end
 
-        report('move', move_list)
-        report('stop', stop_list)
+        report('move', moving)
+        report('stop', stopped)
     end)
 end
 
 y3.ltimer.loop(REPORT_INTERVAL, report_units)
 
 y3.game:event('单位-寻路开始', function (_, data)
-    local unit = data.unit
-    local uid = uid_of[unit]
-    if not uid or pathing[uid] then
+    local cloud_unit = by_engine_unit[data.unit]
+    if not cloud_unit or cloud_unit.pathing then
         return
     end
     local reporter = get_reporter()
@@ -246,22 +394,16 @@ y3.game:event('单位-寻路开始', function (_, data)
         if local_player:get_id() ~= reporter:get_id() then
             return
         end
-        pathing[uid] = true
+        cloud_unit.pathing = true
         -- 只作为"开始寻路"的信号，起点由云端用上次结束的位置
-        report('start', { uid })
+        report('start', { [cloud_unit.uid] = true })
     end)
 end)
 
----设置属性钩子；返回 true 表示已由钩子处理，该属性不再写入 Y3
----@param callback fun(unit: Unit, name: string, value: number): boolean?
-function M.set_attr_hook(callback)
-    hook = callback
-end
 
 -- 调试绘制：圆柱表示位置，线段表示朝向
 -- 圆柱的 point 必须用 y3.point(...).handle；坐标直接用单位读数
 local DEBUG_DURATION = 60
-local DEBUG_REDRAW_INTERVAL = 0.4
 local DEBUG_RADIUS = 60
 local DEBUG_HEIGHT = 180
 local DEBUG_FACE_LENGTH = 150
@@ -313,7 +455,7 @@ end
 
 -- 云端只在位置变化时发，客户端自己按间隔重绘维持显示
 local function redraw_debug()
-    for uid, info in pairs(debug_units) do
+    for uid, info in y3.util.sortPairs(debug_units) do
         draw_debug_unit(uid, info.x, info.y, info.face or 0, DEBUG_COLORS[uid % #DEBUG_COLORS + 1])
     end
 end
@@ -327,7 +469,7 @@ local function on_pos_debug(data)
     if type(list) ~= 'table' then
         return
     end
-    for uid, info in pairs(list) do
+    for uid, info in y3.util.sortPairs(list) do
         debug_units[uid] = info
     end
     redraw_debug()
@@ -337,11 +479,10 @@ y3.cloud.rpc.register('$Unit.Pos.Debug', on_pos_debug)
 
 ---开关"显示服务器单位位置"：打开后云端定期广播带朝向的位置，客户端绘制圆柱 + 朝向线
 ---@param enable boolean
-function M.set_pos_debug(enable)
+function y3.cloud.unit.set_pos_debug(enable)
     debug_show = enable
-    if enable then
-    else
-        for uid in pairs(debug_units) do
+    if not enable then
+        for uid in y3.util.sortPairs(debug_units) do
             clear_shapes(uid)
         end
         debug_units = {}
@@ -349,5 +490,3 @@ function M.set_pos_debug(enable)
     end
     y3.cloud.rpc.notify('$Unit.DebugPos', { enable = enable })
 end
-
-y3.cloud.unit = M
