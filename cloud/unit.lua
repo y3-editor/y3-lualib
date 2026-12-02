@@ -5,11 +5,13 @@
 ---@field face? number 朝向
 ---@field owner? integer 归属玩家 id
 ---@field buffs? table[] buff 快照（全量拉取时带）
+---@field skills? table[] 技能快照（全量拉取时带）
 
 ---@class Cloud.Unit
 ---@field uid integer 云端单位 id
 ---@field unit Unit 对应的引擎单位
 ---@field buffs table<integer, Cloud.Buff> 按云端 buff id 存放
+---@field skills table<string, Cloud.Skill> 按技能名存放
 ---@field pathing? boolean 正在寻路（用于开始/结束上报）
 local M = Class 'Cloud.Unit'
 
@@ -34,9 +36,13 @@ local report_seq = 0
 y3.cloud.unit = {}
 
 ---@alias Cloud.Unit.BuffListener fun(cloud_unit: Cloud.Unit, buff: Cloud.Buff, removed: boolean)
+---@alias Cloud.Unit.SkillListener fun(cloud_unit: Cloud.Unit, skill: Cloud.Skill, removed: boolean)
 
 ---@type Cloud.Unit.BuffListener[]
 local buff_listeners = {}
+
+---@type Cloud.Unit.SkillListener[]
+local skill_listeners = {}
 
 ---@param cloud_unit Cloud.Unit
 ---@param buff Cloud.Buff
@@ -47,10 +53,25 @@ local function fire_buff(cloud_unit, buff, removed)
     end
 end
 
+---@param cloud_unit Cloud.Unit
+---@param skill Cloud.Skill
+---@param removed boolean
+local function fire_skill(cloud_unit, skill, removed)
+    for i = 1, #skill_listeners do
+        xpcall(skill_listeners[i], log.error, cloud_unit, skill, removed)
+    end
+end
+
 ---注册 buff 变化监听；库本身不产生任何默认表现，由业务决定怎么用
 ---@param listener Cloud.Unit.BuffListener
 function y3.cloud.unit.on_buff(listener)
     buff_listeners[#buff_listeners + 1] = listener
+end
+
+---注册技能变化监听；库本身不产生任何默认表现，由业务决定怎么用
+---@param listener Cloud.Unit.SkillListener
+function y3.cloud.unit.on_skill(listener)
+    skill_listeners[#skill_listeners + 1] = listener
 end
 
 
@@ -61,6 +82,7 @@ function M:__init(uid, unit)
     self.uid = uid
     self.unit = unit
     self.buffs = {}
+    self.skills = {}
     return self
 end
 
@@ -69,10 +91,14 @@ function M:__del()
     for _, buff in ipairs(self:get_buffs()) do
         fire_buff(self, buff, true)
     end
+    for _, skill in ipairs(self:get_skills()) do
+        fire_skill(self, skill, true)
+    end
 
     all[self.uid] = nil
     by_engine_unit[unit] = nil
     self.buffs = {}
+    self.skills = {}
     unit:remove()
 end
 
@@ -121,6 +147,44 @@ function M:apply_buff(entry, removed)
         self.buffs[entry.id] = buff
     end
     return buff
+end
+
+---当前技能（按名称排序）
+---@return Cloud.Skill[]
+function M:get_skills()
+    local result = {}
+    for _, skill in y3.util.sortPairs(self.skills) do
+        result[#result + 1] = skill
+    end
+    return result
+end
+
+---@param name string
+---@return Cloud.Skill?
+function M:find_skill(name)
+    return self.skills[name]
+end
+
+---写入一条技能变化；removed 为真时移除
+---@param entry table
+---@param removed boolean
+---@return Cloud.Skill? skill
+function M:apply_skill(entry, removed)
+    local name = entry.name
+    if removed then
+        local skill = self.skills[name]
+        self.skills[name] = nil
+        return skill
+    end
+
+    local skill = self.skills[name]
+    if skill then
+        skill:apply(entry)
+    else
+        skill = New 'Cloud.Skill' (entry)
+        self.skills[name] = skill
+    end
+    return skill
 end
 
 
@@ -262,6 +326,31 @@ local function apply_buff_list(list)
     end
 end
 
+---@param list table?
+local function apply_skill_list(list)
+    if type(list) ~= 'table' then
+        return
+    end
+
+    for _, entry in ipairs(list.set or {}) do
+        local cloud_unit = all[entry.uid]
+        local skill = cloud_unit and cloud_unit:apply_skill(entry, false)
+        if skill then
+            fire_skill(cloud_unit, skill, false)
+        end
+    end
+
+    for _, entry in ipairs(list.remove or {}) do
+        local cloud_unit = all[entry.uid]
+        if cloud_unit then
+            local skill = cloud_unit:apply_skill(entry, true)
+            if skill then
+                fire_skill(cloud_unit, skill, true)
+            end
+        end
+    end
+end
+
 ---@param data any
 local function on_sync(data)
     if type(data) ~= 'table' then
@@ -272,6 +361,7 @@ local function on_sync(data)
     apply_attribute(data.attribute)
     apply_command(data.command)
     apply_buff_list(data.buff)
+    apply_skill_list(data.skill)
 end
 
 y3.cloud.rpc.register('$Unit.Sync', on_sync)
@@ -301,6 +391,12 @@ local function pull()
                     local applied = cloud_unit:apply_buff(buff, false)
                     if applied then
                         fire_buff(cloud_unit, applied, false)
+                    end
+                end
+                for _, skill in ipairs(item.skills or {}) do
+                    local applied = cloud_unit:apply_skill(skill, false)
+                    if applied then
+                        fire_skill(cloud_unit, applied, false)
                     end
                 end
             end
