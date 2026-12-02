@@ -2,7 +2,7 @@
 ---@field id integer 实例 id（云端自增，用于增删匹配）
 ---@field name string 定义名
 ---@field stack integer 层数
----@field duration? number 本次施加的总时长（无限时为空）
+---@field time? number 本次施加的总时长（无限时为空）
 ---@field remaining? number 同步时刻的剩余秒数（无限时为空）
 ---@field at number 同步时刻（本地时钟，毫秒）
 local M = Class 'Cloud.Buff'
@@ -20,7 +20,7 @@ function M:apply(entry)
     self.id = entry.id
     self.name = entry.name
     self.stack = entry.stack or 1
-    self.duration = entry.duration
+    self.time = entry.time
     self.remaining = entry.remaining
     self.at = y3.ltimer.clock()
     return self
