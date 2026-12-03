@@ -25,6 +25,9 @@ end
 
 local seq = 0
 
+-- 本地请求 id 的高位段：与全局 seq（≤ 0x7FFFFFFF）不重叠
+local LOCAL_ID_BASE = 0x100000000
+
 ---@type table<integer, { callback: fun(suc: boolean, data: any, err: string?)?, timer: LocalTimer? }>
 local pending = {}
 
@@ -33,11 +36,24 @@ local handlers = {}
 
 ---@return integer
 local function next_id()
-    seq = seq + 1
-    if seq > 0x7FFFFFFF then
-        seq = 1
-    end
+    repeat
+        seq = seq + 1
+        if seq > 0x7FFFFFFF then
+            seq = 1
+        end
+    until not pending[seq]
     return seq
+end
+
+---本地请求 id：逻辑时间 + 本机玩家 id，同一毫秒内撞号时递增
+---@param local_player Player
+---@return integer
+local function next_local_id(local_player)
+    local id = LOCAL_ID_BASE + math.floor(y3.ltimer.clock()) * 0x10000 + local_player:get_id()
+    while pending[id] do
+        id = id + 1
+    end
+    return id
 end
 
 -- 分片组 id：同一帧内可能有多条超限报文，靠它区分各自的片
@@ -73,8 +89,12 @@ local send_queue = {}
 ---@return boolean ok
 ---@return string? err
 local function transmit(item)
-    ---@diagnostic disable-next-line: param-type-mismatch
-    local ok, err = pcall(y3.game.send_mlscript_msg, EVENT, item.body)
+    -- 引擎的上行发送是同步函数，要在本机玩家上下文里调用
+    local ok, err = true, nil
+    y3.player.with_local(function ()
+        ---@diagnostic disable-next-line: param-type-mismatch
+        ok, err = pcall(y3.game.send_mlscript_msg, EVENT, item.body)
+    end)
     if not ok then
         log.warn('y3.cloud.rpc: send failed, method=' .. tostring(item.method) .. ', ' .. tostring(err))
         return false, 'send_failed'
@@ -180,14 +200,13 @@ local function flush_send_queue()
 end
 
 -- 固定节奏驱动 flush：每个窗口给满预算，队列空时这个循环几乎零开销
-y3.ltimer.loop(SEND_WINDOW_MS / 1000, function ()
-    xpcall(flush_send_queue, log.error)
-end)
+y3.ltimer.loop(SEND_WINDOW_MS / 1000, flush_send_queue)
 
+---编码后入发送队列
 ---@param payload table
 ---@return boolean ok
 ---@return string? err
-local function send(payload)
+local function enqueue(payload)
     local text = pack_payload(payload)
     if text == nil then
         return false, 'encode_failed'
@@ -198,6 +217,23 @@ local function send(payload)
         method = payload.m,
     }
     return true
+end
+
+---@param player Player 发起方玩家；只有该玩家所在的客户端会真正发送
+---@param payload table
+---@return boolean ok
+---@return string? err
+local function send(player, payload)
+    local ok = false
+    ---@type string?
+    local err = 'not_local'
+    y3.player.with_local(function (local_player)
+        if local_player:get_id() ~= player:get_id() then
+            return
+        end
+        ok, err = enqueue(payload)
+    end)
+    return ok, err
 end
 
 ---@param id integer
@@ -349,9 +385,9 @@ local function on_message(_, data)
     local body = payload.d
     if id ~= nil and method ~= nil then        -- 请求
         local result, err = dispatch(method, body, data.player)
-        local ok2, send_err = send { i = id, d = result, e = err }
+        local ok2, send_err = enqueue({ i = id, d = result, e = err })
         if not ok2 and send_err == 'too_large' then
-            send { i = id, e = 'payload_too_large' }
+            enqueue({ i = id, e = 'payload_too_large' })
         end
     elseif id ~= nil then                      -- 应答
         settle(id, payload.e, body)
@@ -362,12 +398,23 @@ end
 
 y3.game:event('玩家-收到云脚本消息', on_message)
 
+---本机玩家
+---@return Player
+local function local_player()
+    local player
+    y3.player.with_local(function (lp)
+        player = lp
+    end)
+    return player
+end
+
 ---向云脚本发起请求，callback(suc, data, err)
+---@param player Player 发起方玩家
 ---@param method string
 ---@param data any
 ---@param callback? fun(suc: boolean, data: any, err: string?)
 ---@return integer 请求 id
-function M.request(method, data, callback)
+function M.request(player, method, data, callback)
     local id = next_id()
 
     local entry = { callback = callback }
@@ -376,7 +423,28 @@ function M.request(method, data, callback)
         settle(id, 'timeout')
     end)
 
-    local ok, send_err = send { i = id, m = method, d = data }
+    local ok, send_err = send(player, { i = id, m = method, d = data })
+    if not ok then
+        settle(id, send_err or 'send_failed')
+    end
+    return id
+end
+
+---本地上下文的请求：直接由本机玩家发出，id 用逻辑时间拼接
+---@param method string
+---@param data any
+---@param callback? fun(suc: boolean, data: any, err: string?)
+---@return integer 请求 id
+function M.local_request(method, data, callback)
+    local id = next_local_id(local_player())
+
+    local entry = { callback = callback }
+    pending[id] = entry
+    entry.timer = y3.ltimer.wait(M.timeout, function ()
+        settle(id, 'timeout')
+    end)
+
+    local ok, send_err = enqueue({ i = id, m = method, d = data })
     if not ok then
         settle(id, send_err or 'send_failed')
     end
@@ -384,11 +452,20 @@ function M.request(method, data, callback)
 end
 
 ---向云脚本发通知（不等待应答）
+---@param player Player 发起方玩家
 ---@param method string
 ---@param data any
 ---@return boolean
-function M.notify(method, data)
-    return send { m = method, d = data }
+function M.notify(player, method, data)
+    return send(player, { m = method, d = data })
+end
+
+---本地上下文的通知：直接由本机玩家发出
+---@param method string
+---@param data any
+---@return boolean
+function M.local_notify(method, data)
+    return enqueue({ m = method, d = data })
 end
 
 ---注册云脚本请求 / 通知的处理函数；回调返回值作为请求应答
@@ -400,14 +477,28 @@ end
 
 ---等待云脚本应答（必须在协程中调用），返回 suc, data, err
 ---@async
+---@param player Player 发起方玩家
 ---@param method string
 ---@param data any
 ---@return boolean suc
 ---@return any data
 ---@return string? err
-function M.awaitRequest(method, data)
+function M.await_request(player, method, data)
     return y3.await.yield(function (resume)
-        M.request(method, data, resume)
+        M.request(player, method, data, resume)
+    end)
+end
+
+---本地上下文的等待应答（必须在协程中调用），返回 suc, data, err
+---@async
+---@param method string
+---@param data any
+---@return boolean suc
+---@return any data
+---@return string? err
+function M.local_await_request(method, data)
+    return y3.await.yield(function (resume)
+        M.local_request(method, data, resume)
     end)
 end
 

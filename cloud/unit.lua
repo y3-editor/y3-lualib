@@ -9,6 +9,7 @@
 
 ---@class Cloud.Unit
 ---@field uid integer 云端单位 id
+---@field owner integer 归属玩家 id
 ---@field unit Unit 对应的引擎单位
 ---@field buffs table<integer, Cloud.Buff> 按云端 buff id 存放
 ---@field skills table<string, Cloud.Skill> 按技能名存放
@@ -241,6 +242,7 @@ local function create(uid, data)
     unit:add_state('禁止普攻')
 
     local cloud_unit = New 'Cloud.Unit' (uid, unit)
+    cloud_unit.owner = owner:get_id()
     all[uid] = cloud_unit
     by_engine_unit[unit] = cloud_unit
 end
@@ -367,7 +369,7 @@ end
 y3.cloud.rpc.register('$Unit.Sync', on_sync)
 
 local function pull()
-    y3.cloud.rpc.request('$Unit.GetAll', nil, function (suc, data, err)
+    y3.cloud.rpc.local_request('$Unit.GetAll', nil, function (suc, data, err)
         if not suc then
             log.warn('y3.cloud.unit: request failed, ' .. tostring(err))
             return
@@ -421,7 +423,7 @@ local function report(kind, list)
         return
     end
     report_seq = report_seq + 1
-    y3.cloud.rpc.notify('$Unit.Pos.Report', {
+    y3.cloud.rpc.local_notify('$Unit.Pos.Report', {
         seq = report_seq,
         [kind] = list,
     })
@@ -584,5 +586,5 @@ function y3.cloud.unit.set_pos_debug(enable)
         debug_units = {}
         debug_shapes = {}
     end
-    y3.cloud.rpc.notify('$Unit.DebugPos', { enable = enable })
+    y3.cloud.rpc.local_notify('$Unit.DebugPos', { enable = enable })
 end

@@ -45,7 +45,7 @@ end
 function y3.cloud.request(callback, retry)
     local left = retry == nil and 2 or retry
 
-    return y3.cloud.rpc.request('$Y3Cloud.Hello', nil, function (suc, data, err)
+    return y3.cloud.rpc.local_request('$Y3Cloud.Hello', nil, function (suc, data, err)
         if suc then
             apply(data)
         elseif (err == 'timeout' or err == 'not_ready') and left > 0 then
@@ -61,12 +61,12 @@ end
 ---通知云端重置会话（调试用），之后需要重新握手
 function y3.cloud.reset()
     y3.cloud.ready = false
-    y3.cloud.rpc.notify('$Y3Cloud.Reset')
+    y3.cloud.rpc.local_notify('$Y3Cloud.Reset')
 end
 
 ---通知云端热重载业务代码（调试用），随后重新握手并重新拉全量
 function y3.cloud.reload()
     y3.cloud.ready = false
-    y3.cloud.rpc.notify('$Y3Cloud.Reload')
+    y3.cloud.rpc.local_notify('$Y3Cloud.Reload')
     y3.cloud.request()
 end

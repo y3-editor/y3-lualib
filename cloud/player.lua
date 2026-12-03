@@ -41,7 +41,7 @@ end
 y3.cloud.rpc.register('$Player.Sync', on_sync)
 
 local function pull()
-    y3.cloud.rpc.request('$Player.GetAll', nil, function (suc, data, err)
+    y3.cloud.rpc.local_request('$Player.GetAll', nil, function (suc, data, err)
         if not suc then
             log.warn('y3.cloud.player: request failed, ' .. tostring(err))
             return

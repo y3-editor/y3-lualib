@@ -84,7 +84,8 @@ end
 ---@param target? { x: number, y: number } | { uid: integer }
 ---@param callback? fun(ok: boolean, detail: table?)
 function y3.cloud.skill.cast(cloud_unit, name, target, callback)
-    y3.cloud.rpc.request('$Skill.Cast', {
+    local sender = cloud_unit.owner and y3.player.get_by_id(cloud_unit.owner)
+    y3.cloud.rpc.request(sender, '$Skill.Cast', {
         uid = cloud_unit.uid,
         name = name,
         target = target,
