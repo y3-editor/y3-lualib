@@ -82,7 +82,7 @@
 | `MsIsProdEnv()` | `boolean` | 判断当前是否运行在线上 `mlroom` 环境（线上测试服与正式服均为 `true`，本地 mock 为 `false`） |
 
 `ScriptRunStat` 字段：
-- `room_cur_max_tick_ms` / `room_max_tick_ms_limit`：单次 tick 最大耗时（毫秒）及上限
+- `room_cur_max_tick_ms` / `room_max_tick_ms_limit`：房间运行期的单次 tick 最大耗时记录（单调不减）与上限；求「某时间窗口内的最大耗时」要用 `room_cur_last_tick_ms` 的采样值取 max
 - `room_cur_tick_expired_count` / `room_tick_expired_limit`：tick 超时次数及上限
 - `room_limit_ms_per_tick`：tick 超时判定阈值（毫秒）
 - `room_cur_script_memory` / `room_script_memory_limit`：当前脚本内存（字节，每 5 秒统计一次）及上限
