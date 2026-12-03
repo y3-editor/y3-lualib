@@ -2,7 +2,7 @@
 
 y3.cloud.ready = false
 
----@type string?
+---@type integer?
 y3.cloud.version = nil
 
 ---@type boolean?

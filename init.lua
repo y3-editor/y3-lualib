@@ -7,7 +7,7 @@ require 'y3.debugger'
 ---@class Y3
 y3 = {}
 
-y3.version = 260616
+y3.version = 261203
 
 y3.proxy   = require 'y3.tools.proxy'
 y3.class   = require 'y3.tools.class'
