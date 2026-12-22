@@ -200,7 +200,8 @@ local function flush_send_queue()
 end
 
 -- 固定节奏驱动 flush：每个窗口给满预算，队列空时这个循环几乎零开销
-y3.ltimer.loop(SEND_WINDOW_MS / 1000, flush_send_queue)
+-- 用客户端计时器：ltimer 随逻辑帧停住，游戏暂停期间入队的报文发不出去
+y3.ctimer.loop(SEND_WINDOW_MS / 1000, flush_send_queue)
 
 ---编码后入发送队列
 ---@param payload table
