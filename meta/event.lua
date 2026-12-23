@@ -10079,7 +10079,7 @@ M.config["steam-创建房间成功"] = {
 ---@class EventParam.ET_ON_MLS_SCRIPT_EVENT
 ---@field player Player # 玩家
 ---@field mlscript_event_name string # 事件名
----@field mlscript_event_data py.Table # 事件数据一维表
+---@field mlscript_event_data any # 事件数据，类型随对端下发内容变化（table / string / ...）
 ---@alias EventParam.玩家-收到云脚本消息 EventParam.ET_ON_MLS_SCRIPT_EVENT
 --收到云脚本消息
 M.config["玩家-收到云脚本消息"] = {
@@ -10109,11 +10109,11 @@ M.config["玩家-收到云脚本消息"] = {
         },
         [3] = {
             name = "__mlscript_event_data",
-            type = "py.Table",
+            type = "any",
             lua_name = "mlscript_event_data",
-            lua_type = "py.Table",
-            desc = "事件数据一维表",
-            lua_desc = "事件数据一维表",
+            lua_type = "any",
+            desc = "事件数据",
+            lua_desc = "事件数据，类型随对端下发内容变化（table / string / ...）",
         },
     },
 }

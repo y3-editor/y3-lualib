@@ -35,7 +35,7 @@ description: >
         ↓
 [客户端 Lua]
   y3.game:event("玩家-收到云脚本消息", function(trg, data)
-      -- data.player: 目标 Player；data.mlscript_event_name: 事件名；data.mlscript_event_data: py.Table
+      -- data.player: 目标 Player；data.mlscript_event_name: 事件名；data.mlscript_event_data: any（随对端下发内容变化）
   end)
 ```
 
@@ -44,7 +44,7 @@ description: >
   - **`plat_aid`**：跨局稳定的**账号级唯一 ID**，仅从 `_playerjoin` 第 4 参数 JSON 字符串 `{"plat_aid":"<ID>"}` 解析获取。
   - **`player_roleids`**（旧称 `player_guids`）：`_roomloaded` 第 4 参数，本局局内玩家 `role_id` 序列，类型为 `userdata`（非 table），使用 `ipairs(player_roleids)` 遍历，转存为普通 Lua 数组后再参与 `json.encode`。
 - **客户端收包三大准则**：
-  1. **直接按字段读取**：`data.mlscript_event_data` 已被引擎解码为 `py.Table`，直接写 `data.mlscript_event_data.xxx`（无需 `json.decode`，也不要用 `type(x) == "table"` 判断）。
+  1. **按实际类型读取**：`data.mlscript_event_data` 的类型随云端 `MsSendMlEvent` 发来的内容变化（实测发送 JSON 对象 → 客户端收到 `table`，发送 JSON 字符串字面量 → 收到 `string`），不要假定它是某一种类型；按所需类型判断后再读取（如 `type(x) == "table"` 再取字段）。
   2. **按目标玩家过滤**：`MsSendMlEvent(role_id, ...)` 会**广播给房间内所有客户端**，仅针对单人的消息在客户端先判 `data.player`。
   3. **同步帧上下文**：`'玩家-收到云脚本消息'` 回调运行在**同步帧**——可直接执行全局同步逻辑（造单位/发奖/改属性），无需套 `y3.sync.send`；同步遍历表一律用 `y3.util.sortPairs`；若需创建挂在**单位挂点**上的本地场景 UI，先用 `y3.ltimer.wait_frame(1, ...)` 切回本机帧再创建。
 - **客户端发包防重**：按玩家发起的上行请求在本地输入上下文（或校验本机玩家后）调用 `send_mlscript_msg`；若在同步事件回调中无过滤裸调，房间内每个客户端都会发出一份重复请求。
