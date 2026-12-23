@@ -1,9 +1,15 @@
 ---@class y3.Lobby.State
+---@field runtime y3.Lobby.Runtime
 local M = {}
 
 ---@class y3.Lobby.Runtime
 ---@field client? LobbyBob
-local runtime = rawget(_G, '__Y3_LOBBY_RUNTIME') or {}
+---@field pending_request_id? string
+---@field current_call_origin? string
+---@field last_error? string
+---@field endpoint_env? string
+---@field locks table<string, string?>
+local runtime = rawget(_G, '__Y3_LOBBY_RUNTIME') or { locks = {} }
 runtime.status = runtime.status or 'idle'
 runtime.sequence = runtime.sequence or 0
 runtime.pending_request_id = runtime.pending_request_id or nil

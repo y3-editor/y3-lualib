@@ -361,6 +361,7 @@ end
 ---@see y3.Const.RoleStatus
 ---@return y3.Const.RoleStatus role_status 玩家游戏状态
 function M:get_state()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:get_role_status() or 2
 end
 
@@ -489,7 +490,7 @@ function M:get_platform_icon_url()
     if not get_url then
         return ''
     end
-    local url = get_url(self.handle) --[[@as string]]
+    local url = get_url(self.handle)
     return url or ''
 end
 
@@ -649,6 +650,7 @@ function M:is_key_pressed(key)
     key =  y3.const.KeyboardKey[key]
         or y3.const.MouseKey[key]
         or key
+    ---@diagnostic disable-next-line: type-param-mismatch
     return GameAPI.player_key_is_pressed(self.handle, key)
 end
 
@@ -661,7 +663,6 @@ end
 ---获取玩家加密UUID
 ---@return string
 function M:get_platform_uuid()
-    ---@diagnostic disable-next-line: return-type-mismatch
     return self.handle:get_encry_uuid()
 end
 

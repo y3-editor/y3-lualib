@@ -481,7 +481,10 @@ function M.createUnitButton(unit)
             end)
         end,
         onCollapse = function (node)
-            timer:remove()
+            if timer then
+                timer:remove()
+                timer = nil
+            end
         end,
     })
 

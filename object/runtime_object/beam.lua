@@ -153,6 +153,7 @@ function M:set(data)
         ---@cast target Point
         GameAPI.set_link_sfx_point(
             self.handle,
+            ---@diagnostic disable-next-line: type-param-mismatch
             data.point_type,
             -- TODO 见问题2
             ---@diagnostic disable-next-line: param-type-mismatch
@@ -164,6 +165,7 @@ function M:set(data)
         ---@cast target Unit
         GameAPI.set_link_sfx_unit_socket(
             self.handle,
+            ---@diagnostic disable-next-line: type-param-mismatch
             data.point_type,
             target.handle,
             data.socket or 'origin'

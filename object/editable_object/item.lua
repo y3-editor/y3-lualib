@@ -402,6 +402,7 @@ end
 ---| 1 # 充能
 ---| 2 # 堆叠
 function M:get_stack_type()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_stack_type() or 0
 end
 
@@ -611,7 +612,7 @@ end
 ---@param item_key py.ItemKey 物品类型
 ---@return number
 function M.get_attribute_by_key(item_key, key)
-    ---@diagnostic disable-next-line: return-type-mismatch
+    ---@diagnostic disable-next-line: return-type-mismatch, type-missing-return-value
     return GameAPI.api_get_attr_of_item_key(item_key, "ATTR_BASE", key)
 end
 

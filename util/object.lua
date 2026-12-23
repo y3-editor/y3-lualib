@@ -6,7 +6,8 @@ local get_master    = require 'y3.util.get_master'
 local M = Class 'EditorObject'
 
 ---@class EditorObject.DataModule
----@field private data_key string
+---@field(protected, package) data_key string
+---@field key integer
 local DataModule = Class 'EditorObject.DataModule'
 
 ---@diagnostic disable-next-line: undefined-field
@@ -59,13 +60,14 @@ local function initGameEventProxy(self, name)
     if not config or not config.object then
         error(string.format('事件“%s”无法作为对象事件', name))
     end
+    ---@diagnostic disable-next-line: type-param-mismatch
     return y3.game:event(name, function (trg, data)
         local master = get_master(name, data)
         if not master then
             return
         end
         local key = master:get_key()
-        local object = objects[key]
+        local object = objects and objects[key]
         ---@type EventManager?
         local event_manager = object and object.event_manager
         if not event_manager then
@@ -112,7 +114,6 @@ Extends('EditorObject.Unit', 'EditorObject.Event')
 Extends('EditorObject.Unit', 'KV')
 Unit.kv_key = 'unit_key'
 
----@private
 Unit.data_key = 'editor_unit'
 
 Unit.type = 'unit'
@@ -163,7 +164,6 @@ Extends('EditorObject.Item', 'EditorObject.Event')
 Extends('EditorObject.Item', 'KV')
 Item.kv_key = 'item_key'
 
----@private
 Item.data_key = 'editor_item'
 
 Item.type = 'item'
@@ -207,7 +207,6 @@ Extends('EditorObject.Buff', 'EditorObject.Event')
 Extends('EditorObject.Buff', 'KV')
 Buff.kv_key = 'modifier_key'
 
----@private
 Buff.data_key = 'modifier_all'
 
 Buff.type = 'buff'
@@ -256,7 +255,6 @@ Extends('EditorObject.Ability', 'EditorObject.Event')
 Extends('EditorObject.Ability', 'KV')
 Ability.kv_key = 'ability_key'
 
----@private
 Ability.data_key = 'ability_all'
 
 Ability.type = 'ability'
@@ -302,7 +300,6 @@ Extends('EditorObject.Projectile', 'EditorObject.Event')
 Extends('EditorObject.Projectile', 'KV')
 Projectile.kv_key = 'projectile_key'
 
----@private
 Projectile.data_key = 'projectile_all'
 
 Projectile.type = 'projectile'
@@ -342,7 +339,6 @@ Extends('EditorObject.Destructible', 'EditorObject.Event')
 Extends('EditorObject.Destructible', 'KV')
 Destructible.kv_key = 'destructible_key'
 
----@private
 Destructible.data_key = 'editor_destructible'
 
 Destructible.type = 'destructible'

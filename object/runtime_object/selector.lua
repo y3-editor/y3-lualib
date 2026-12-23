@@ -219,6 +219,7 @@ function M:get()
         self._not_in_state or 0,
         self._include_dead,
         self._count or -1,
+        ---@diagnostic disable-next-line: type-param-mismatch
         self._sort_type
     )
     return New 'UnitGroup' (py_unit_group)

@@ -108,6 +108,10 @@ end
 local function handleBody(body)
     logger('recv:', body)
     local data = y3.json.decode(body)
+    if type(data) ~= 'table' then
+        log.error('助手消息格式错误')
+        return
+    end
     local id = data.id
     if data.method then
         --request
@@ -161,6 +165,9 @@ local function createClient(port)
         M.print(console.getHelpInfo())
 
         local callbacks = onReadyCallbacks
+        if not callbacks then
+            return
+        end
         onReadyCallbacks = nil
         for _, callback in ipairs(callbacks) do
             xpcall(callback, log.error, client)

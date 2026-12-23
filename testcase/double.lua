@@ -2,7 +2,7 @@ local function eq(a, b)
     if a == b then
         return
     end
-    local info = debug.getinfo(2)
+    local info = assert(debug.getinfo(2, 'Sl'))
     xpcall(error, print, string.format('未通过：[%s:%s]: %s != %s'
         , info.short_src
         , info.currentline
@@ -15,8 +15,8 @@ local function isNaN(a)
     if tostring(a):find('nan', 1, true) then
         return
     end
-    local info = debug.getinfo(2)
-    xpcall(error, print, string.format('未通过：[%s:%s]: %s != %s'
+    local info = assert(debug.getinfo(2, 'Sl'))
+    xpcall(error, print, string.format('未通过：[%s:%s]: %s != NaN'
         , info.short_src
         , info.currentline
         , a

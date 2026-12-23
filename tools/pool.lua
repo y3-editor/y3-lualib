@@ -175,7 +175,7 @@ function M:dump()
 end
 
 -- 遍历池的对象
----@return fun(): any, integer
+---@return fun(): (any, integer?)
 function M:pairs()
     local i = 0
     return function ()

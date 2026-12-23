@@ -926,8 +926,18 @@ function GameAPI.api_get_role_group_intersection(group1, group2) end
 ---@return py.RoleGroup # 玩家组
 function GameAPI.api_get_role_group_diff(group1, group2) end
 
+---@class py.DungeonInfo: py.Table
+---@field map_id? integer | string
+---@field game_map_id? string
+---@field level_id? string
+---@field game_mode? integer
+---@field game_play_id? string
+---@field space_id? string
+---@field spaceId? string
+---@field env? string
+
 --查询副本信息
----@return py.Table # 副本信息
+---@return py.DungeonInfo # 副本信息
 function GameAPI.get_dungeon_info() end
 
 --距离最近的带标签单位
@@ -1375,7 +1385,7 @@ function GameAPI.get_player_last_recommend_time(role) end
 
 --获取玩家平台头像URL
 ---@param role py.Role # 玩家
----@return integer # 图片ID
+---@return string? # 玩家平台头像 URL
 function GameAPI.get_role_platform_url(role) end
 
 --设置血条整体可见性

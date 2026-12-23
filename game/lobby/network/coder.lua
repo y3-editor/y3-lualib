@@ -15,15 +15,15 @@ function coder.unpack_header(data)
 end
 
 -- Retrives Request Header
+---Returns protocol_id, 0, call_id, method_id and the next unread position.
 ---@param data string #request protocol data
----@return any ...  #{protocol_id, 0, call_id, method_id, next unread pos in data}
 function coder.unpack_request_header(data)
     return string.unpack('>I8I4I4I4', data)
 end
 
 -- Retrives Response Header
+---Returns 0, call_id, error_id and the next unread position.
 ---@param data string # protocol data
----@return any ... #{0, call_id, error_id, next unread pos in data}
 function coder.unpack_response_header(data)
     return string.unpack('>I4I4I4', data)
 end
@@ -47,8 +47,8 @@ function coder.unpack_response(data)
 end
 
 -- Retrives Pong Protocol
+---Returns ping_id and the next unread position.
 ---@param data string #network data
----@return integer, any ... #{ping_id}
 function coder.unpack_pong(data)
     return string.unpack('>I8', data)
 end

@@ -65,7 +65,7 @@ end
 ---@param old_value any
 ---@param new_value any
 local function build_variable_error_message(t, k, old_value, new_value)
-    local info = getinfo(3, 'Sl')
+    local info = getinfo(3, 'Sl') or { short_src = '?', linedefined = -1 }
     log.warn(string.format('你在本地环境中把变量【%s】的值从【%s】修改为了【%s】。\n修改位置：%s:%d'
         , k
         , old_value

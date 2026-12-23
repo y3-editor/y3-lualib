@@ -4,6 +4,13 @@ lua_script_path = ''
 
 script_path = ''
 
+---@class Y3Crypto
+---@field aes_encrypt fun(key: string, iv: string, text: string, size: integer): string?, string?
+---@field aes_decrypt fun(key: string, iv: string, text: string, size: integer): string?, string?
+---@field base64_encode fun(text: string, size: integer): string
+---@field base64_decode fun(text: string): string
+y3_crypto = {}
+
 ---@class py.Unit
 local Unit = Class 'py.Unit'
 
@@ -45,12 +52,15 @@ function Fix32Vec3(x, y, z) end
 ---| y3.Const.PlatformEventType
 ---| y3.Const.DestructibleEventType
 
+---@class py.GlobalTrigger: py.Dict
+---@field on_event fun(trigger: table, event: string, actor, data)
+
 ---@param id integer
 ---@param name string
----@param event y3.Const.EventType | { [1]: y3.Const.EventType, [integer]: any }
+---@param event string | { [1]: string, [integer]: any }
 ---@param init_enabled boolean
 ---@param addition any
----@return {on_event: fun(trigger: table, event: y3.Const.EventType, actor, data)}
+---@return py.GlobalTrigger
 function new_global_trigger(id, name, event, init_enabled, addition) end
 
 -- 获取容器大小
@@ -70,7 +80,13 @@ function python_index(obj, index) end
 ---@param value any
 function set_python_index(obj, index, value) end
 
+---@class Python
+---@field get_exc_info? fun(): string
 python = {}
+
+---@param dict py.Dict
+---@return fun(): any
+function python.iter(dict) end
 
 function python.debug_ns_timestamp() end
 
@@ -187,6 +203,9 @@ function Projectile:create_mover_trigger(mover_data, mode, unit_collide, mover_f
 ---@param ... any
 function consoleprint(...) end
 
+---@param tips string
+function console_tips_match(tips) end
+
 ---@class py.GameAPI
 GameAPI = {}
 
@@ -211,7 +230,7 @@ function broadcast_lua_msg(id, data) end
 ---@param body? string
 ---@param port? integer
 ---@param timeout? number
----@param headers? table
+---@param headers? table | py.Dict
 ---@param callback? fun(body?: string)
 function request_url(url, post, body, port, timeout, headers, callback) end
 
@@ -225,7 +244,7 @@ function os.clock_banned() end
 ---@overload fun(m: integer, n: integer): integer
 function math.random_banned(...) end
 
----@class py.Dict
+---@class py.Dict: userdata
 ---@field [any] any
 
 ---@diagnostic disable-next-line: duplicate-doc-alias
@@ -258,7 +277,7 @@ function unregist_object_event(seq) end
 
 ---@alias y3.Number number | py.Fixed | XDouble
 
----@class py.Tuple
+---@class py.Tuple: userdata
 ---@field [integer] any
 
 ---@param list? table<integer, true>

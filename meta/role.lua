@@ -228,6 +228,7 @@ function Role:get_save_data_str_value(index) end
 function Role:get_save_data_table_value(index) end
 
 --获取玩家加密uuid
+---@return string
 function Role:get_encry_uuid() end
 
 --玩家使用收费道具

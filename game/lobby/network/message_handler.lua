@@ -13,7 +13,7 @@ message_handler.coder = require "y3.game.lobby.network.coder"
 ---@field ip string # ip address for the server
 ---@field port integer # port number for the server
 ---@field heartbeat_interval integer # heartbeat interval in seconds
----@field ping_handle? integer # gateway unique identifier
+---@field ping_handle integer # gateway unique identifier
 ---@field event_handler? function # event handler
 ---@field connection? Network # network connection
 ---@field state_machine fsm # finite state machine
@@ -267,7 +267,7 @@ end
 ---@param body string # serialized protobuf binary data
 ---@return boolean, string|nil # success or error message_handler
 function message_handler:send_request(message_id, call_id, method_id, body)
-    if not self.is_running then
+    if not self.is_running or not self.connection then
         -- 返回错误信息
         return false, "network is not running"
     end
@@ -283,7 +283,7 @@ end
 ---@param proto_body string # serialized protobuf binary data
 ---@return boolean, string|nil # success or error message_handler
 function message_handler:send_response(call_id, error_id, proto_body)
-    if not self.is_running then
+    if not self.is_running or not self.connection then
         -- 返回错误信息
         return false, "network is not running"
     end
@@ -298,7 +298,7 @@ end
 ---@param pb_data string # pb data
 ---@return boolean, string|nil
 function message_handler:send_raw_message(proto_type, pb_data)
-    if not self.is_running then
+    if not self.is_running or not self.connection then
         -- 返回错误信息
         return false, "network is not running"
     end

@@ -113,15 +113,14 @@ function M.load_table(player, slot, disable_cover)
         end
         error('存档的覆盖类型设置与上次不一致！')
     end
-    last_table = {}
-    M.player_tables[player][slot] = last_table
+    local data
     if disable_cover then
-        last_table[1] = M.load_table_with_cover_disable(player, slot)
+        data = M.load_table_with_cover_disable(player, slot)
     else
-        last_table[1] = M.load_table_with_cover_enable(player, slot)
+        data = M.load_table_with_cover_enable(player, slot)
     end
-    last_table[2] = disable_cover
-    return last_table[1]
+    M.player_tables[player][slot] = { data, disable_cover }
+    return data
 end
 
 ---@private
@@ -147,18 +146,18 @@ function M.save_table(player, slot, t)
         M.save_table_pool[player] = pools
     end
     local pool = pools[slot]
-    if not pool then
-        pool = {}
-        pools[slot] = pool
-        pool.timer = y3.ltimer.wait(0.1, function ()
-            pools[slot] = nil
-            local t = pool.table
-            t = y3.proxy.raw(t) or t
-            player.handle:set_save_data_table_value(slot, t)
-            M.upload_save_data(player)
-        end)
+    if pool then
+        pool.table = t
+        return
     end
-    pool.table = t
+    pool = { table = t }
+    pools[slot] = pool
+    pool.timer = y3.ltimer.wait(0.1, function ()
+        pools[slot] = nil
+        local data = pool.table
+        player.handle:set_save_data_table_value(slot, y3.proxy.raw(data) or data)
+        M.upload_save_data(player)
+    end)
 end
 
 ---@private

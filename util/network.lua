@@ -29,18 +29,20 @@ function M:__init(ip, port, options)
     self.handle = KKNetwork()
     self.options = options or {}
     self.options.buffer_size = self.options.buffer_size or (1024 * 1024 * 2)
-    self.options.update_interval = self.options.update_interval or 0.2
-    self.options.retry_interval = self.options.retry_interval or 5
+    local update_interval = self.options.update_interval or 0.2
+    self.options.update_interval = update_interval
+    local retry_interval = self.options.retry_interval or 5
+    self.options.retry_interval = retry_interval
     log.debug('Network 初始化：', self)
 
     ---@private
-    self.update_timer = y3.ctimer.loop(self.options.update_interval, function ()
+    self.update_timer = y3.ctimer.loop(update_interval, function ()
         self:update()
     end)
     y3.ctimer.wait(0, function ()
         self:update()
     end)
-    self.retry_timer = y3.ltimer.loop(self.options.retry_interval, function (t)
+    self.retry_timer = y3.ltimer.loop(retry_interval, function (t)
         self:update()
         if  self.state ~= 'started'
         and self.state ~= 'sleep' then
@@ -57,8 +59,9 @@ function M:__init(ip, port, options)
         self.state = 'new'
         self:update()
     end)
-    if self.options.timeout and self.options.timeout > 0 then
-        y3.ltimer.wait(self.options.timeout, function ()
+    local timeout = self.options.timeout
+    if timeout and timeout > 0 then
+        y3.ltimer.wait(timeout, function ()
             self:update()
             if self.state ~= 'started' then
                 return

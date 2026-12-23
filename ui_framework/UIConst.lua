@@ -16,6 +16,7 @@ local UIConst = {}
 ----------------------------
 -- 弹出界面（可ESC关闭、可互斥）
 ----------------------------
+---@type table<string, string?>
 UIConst.Popup = {
     -- 示例:
     -- MyPopup  = "MyPopup",
@@ -24,6 +25,7 @@ UIConst.Popup = {
 ----------------------------
 -- 常驻HUD界面
 ----------------------------
+---@type table<string, string?>
 UIConst.Hud = {
     -- 示例:
     -- MainHUD  = "MainHUD",
@@ -32,6 +34,7 @@ UIConst.Hud = {
 ----------------------------
 -- 菜单界面
 ----------------------------
+---@type table<string, string?>
 UIConst.Menu = {
     -- 示例:
     -- MainMenu = "MainMenu",
@@ -40,6 +43,7 @@ UIConst.Menu = {
 ----------------------------
 -- 悬浮提示（Tips）
 ----------------------------
+---@type table<string, string?>
 UIConst.Tips = {
     -- 示例:
     -- SmallTips = "SmallTips",
@@ -48,6 +52,7 @@ UIConst.Tips = {
 ----------------------------
 -- UUID 映射（从编辑器中复制界面UUID）
 ----------------------------
+---@type table<string, string?>
 UIConst.UUID = {
     -- 示例:
     -- MyPopup   = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
@@ -58,6 +63,7 @@ UIConst.UUID = {
 ----------------------------
 -- 路径映射（可选，如果 UUID 方式不适用）
 ----------------------------
+---@type table<string, string?>
 UIConst.Path = {
     -- 示例:
     -- MyPopup = "ui_prefab/MyPopup",

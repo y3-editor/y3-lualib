@@ -1,4 +1,3 @@
----@type table<string, string>
 arg = GameAPI.lua_get_start_args()
 
 require 'y3.debugger'

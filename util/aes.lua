@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: undefined-global
 local y3_crypto = y3_crypto
 
 --aes加密解密

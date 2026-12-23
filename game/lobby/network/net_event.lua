@@ -6,7 +6,7 @@
 ---@field method_id? integer # service method indexes
 ---@field error_id? integer # error code, in const.rpcerror
 ---@field err_msg? string # error message
----@field sub_type integer # serialized protobuf binary data
+---@field sub_type? integer # serialized protobuf binary data
 local net_event = {}
 
 

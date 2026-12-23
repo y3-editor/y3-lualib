@@ -7,11 +7,11 @@
 --所有玩家必须使用一致的计时器，否则会造成不同步
 ---@class Timer
 ---@field handle py.Timer
----@field desc string
----@field private on_timer Timer.OnTimer
+---@field desc? string
+---@field private on_timer? Timer.OnTimer
 ---@field private include_name? string | false
----@field private mode Timer.Mode
----@overload fun(py_timer: py.Timer, on_timer: Timer.OnTimer, mode: Timer.Mode, desc: string): self
+---@field private mode? Timer.Mode
+---@overload fun(py_timer: py.Timer, on_timer?: Timer.OnTimer, mode?: Timer.Mode, desc?: string): self
 local M = Class 'Timer'
 
 M.type = 'timer'
@@ -23,9 +23,9 @@ M.id_counter = y3.util.counter()
 M.all_timers = setmetatable({}, y3.util.MODE_V)
 
 ---@param py_timer py.Timer
----@param on_timer Timer.OnTimer
----@param mode Timer.Mode
----@param desc string
+---@param on_timer? Timer.OnTimer
+---@param mode? Timer.Mode
+---@param desc? string
 ---@return self
 function M:__init(py_timer, on_timer, mode, desc)
     self.handle = py_timer
@@ -43,7 +43,7 @@ function M:__del()
 end
 
 ---@param py_timer py.Timer
----@param on_timer Timer.OnTimer
+---@param on_timer? Timer.OnTimer
 ---@return Timer
 function M.get_by_handle(py_timer, on_timer)
     local timer = New 'Timer' (py_timer, on_timer)
@@ -199,7 +199,7 @@ end
 
 -- 立即执行
 function M:execute(...)
-    if self:is_removed() then
+    if self:is_removed() or not self.on_timer then
         return
     end
     xpcall(self.on_timer, log.error, self, ...)
@@ -264,6 +264,9 @@ end
 
 ---@return string?
 function M:get_include_name()
+    if not self.on_timer then
+        return nil
+    end
     if not self.include_name then
         self.include_name = y3.reload.getIncludeName(self.on_timer) or false
     end

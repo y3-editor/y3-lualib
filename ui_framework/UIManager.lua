@@ -311,19 +311,11 @@ end
 ---@param uiName string
 ---@return string
 function M:getUIPath(uiName)
-    if UIConst.Path and UIConst.Path[uiName] then
-        return UIConst.Path[uiName]
-    end
-    if M.Popup[uiName] then
-        return M.Popup[uiName]
-    end
-    if M.Hud[uiName] then
-        return M.Hud[uiName]
-    end
-    if M.Menu[uiName] then
-        return M.Menu[uiName]
-    end
-    return "?"
+    return (UIConst.Path and UIConst.Path[uiName])
+        or M.Popup[uiName]
+        or M.Hud[uiName]
+        or M.Menu[uiName]
+        or "?"
 end
 
 ---清理所有界面

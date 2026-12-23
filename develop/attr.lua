@@ -47,7 +47,7 @@ end
 ---@class Develop.Attr.Watch
 ---@field trigger Trigger
 ---@field condition? Develop.Attr.Condition
----@field callback fun(attr: Develop.Attr, watch: Develop.Attr.Watch)
+---@field callback Develop.Attr.Watch.Callback
 ---@field attr Develop.Attr
 ---@field conditionStr? string
 ---@overload fun(attr: Develop.Attr, value: Develop.Attr.Accept, callback: Develop.Attr.Watch.Callback): Develop.Attr.Watch
@@ -58,13 +58,18 @@ local Watch = Class 'Develop.Attr.Watch'
 ---@param callback Develop.Attr.Watch.Callback
 function Watch:__init(attr, value, callback)
     self.attr = attr
-    self.condition, self.conditionStr = API.compileCondition(value)
+    local condition, description = API.compileCondition(value)
+    if not condition then
+        error(description or "无效的属性条件")
+    end
+    self.condition = condition
+    self.conditionStr = description
     self.callback = callback
-    self.isSatisfied = self.condition(attr.unit, attr.unit:get_attr(attr.attr))
+    self.isSatisfied = condition(attr.unit, attr.unit:get_attr(attr.attr))
 
     local unit = attr.unit
     self.trigger = unit:event('单位-属性变化', y3.const.UnitAttr[attr.attr], function (trg, data)
-        local suc, result = xpcall(self.condition, log.error, unit, unit:get_attr(attr.attr))
+        local suc, result = xpcall(condition, log.error, unit, unit:get_attr(attr.attr))
         if not suc then
             trg:remove()
             return

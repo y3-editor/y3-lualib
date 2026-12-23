@@ -8,6 +8,8 @@ function TMR.count()
     for _, mod in ipairs {'timer', 'ltimer', 'ctimer'} do
         local all = 0
         local alive = 0
+        -- 只统计数量，直接遍历计时器表，避免公开迭代器排序和创建临时数组。
+        ---@diagnostic disable-next-line: invisible
         for _, timer in pairs(y3[mod].all_timers) do
             all = all + 1
             if IsValid(timer) then
@@ -110,7 +112,6 @@ end
 
 ---@param inTime? number # 只统计最后X秒的数据
 ---@param topCount? integer # 统计前X个耗时最长的函数位置
----@return { count: integer, cost: number, time: number, average: number, tops?: string[] }
 function TRGI:makeReport(inTime, topCount)
     local report = {}
 

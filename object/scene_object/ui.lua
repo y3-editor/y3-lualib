@@ -44,6 +44,7 @@ end
 ---@private
 M.map = {}
 
+---@type table<string, string>
 M.comp_id = y3.proxy.new({}, {
     cache = true,
     anyGetter = function (self, raw, key, config, custom)
@@ -422,7 +423,7 @@ end
 ---@param modelid py.ModelKey 模型id
 ---@return UI
 function M:set_ui_model_id(modelid)
-    ---@diagnostic disable-next-line: missing-parameter
+    ---@diagnostic disable-next-line: missing-parameter, type-param-mismatch
     GameAPI.set_ui_model_id(self.player.handle, self.handle, modelid)
     return self
 end
@@ -456,6 +457,7 @@ end
 ---@param index integer 格子位置
 ---@return UI
 function M:set_ui_unit_slot(unit, field, index)
+    ---@diagnostic disable-next-line: type-param-mismatch
     GameAPI.set_ui_comp_unit_slot(self.player.handle, self.handle, unit.handle, field, index)
     return self
 end
@@ -763,7 +765,7 @@ end
 
 --绑定单位属性到玩家界面控件的属性
 ---@param uiAttr y3.Const.UIAttr 界面控件属性
----@param attr_name y3.Const.UnitAttr 单位属性
+---@param attr_name y3.Const.UnitAttr | string 单位属性
 ---@param accuracy? integer 小数精度，默认为0
 ---@return UI
 function M:bind_unit_attr(uiAttr, attr_name, accuracy)
@@ -1272,7 +1274,7 @@ function M:set_cursor(player, state, key)
 end
 
 --设置序列帧图片
----@param image_id integer # 序列帧图片ID
+---@param image_id py.Sequence # 序列帧图片ID
 function M:set_sequence_image(image_id)
     GameAPI.set_ui_comp_sequence(self.player.handle, self.handle, image_id)
 end

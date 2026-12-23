@@ -267,8 +267,7 @@ end
 ---@return py.Texture texture
 ---@deprecated 请直接使用图片ID
 function M.get_icon_id(id)
-    ---@type py.Texture
-    return id
+    return id --[[@as py.Texture]]
 end
 
 ---获取任意对象图片
@@ -276,8 +275,7 @@ end
 ---@return py.Texture texture
 function M.get_obj_icon(obj)
     -- 如果为空，返回空图片
-    ---@type py.Texture
-    return obj and GameAPI.get_icon_id(obj.handle) or 999
+    return (obj and GameAPI.get_icon_id(obj.handle) or 999) --[[@as py.Texture]]
 end
 
 ---设置某点的地形纹理
@@ -599,7 +597,7 @@ function M.get_game_init_time_stamp()
     return GameAPI.get_game_init_time_stamp()
 end
 
----@class ServerTime: osdate
+---@class ServerTime: Lua.OsDate
 ---@field timestamp integer # 时间戳
 ---@field time_zone_stamp integer # 计算过时区后的时间戳。你在任何情况下都不应该使用这个字段，仅仅是为了兼容而保留。
 ---@field msec integer # 毫秒
@@ -653,6 +651,7 @@ end
 ---获取初始化游戏画质
 ---@return 'low' | 'medium' | 'high' quality 画质
 function M.get_graphics_quality()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return GameAPI.get_graphics_quality()
 end
 
@@ -664,6 +663,7 @@ end
 ---获取窗口化类别
 ---@return Game.WindowMode mode 窗口化类别
 function M.get_window_mode()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return GameAPI.get_window_mode()
 end
 
@@ -687,6 +687,7 @@ end
 ---@param id integer 事件id
 ---@param table table 事件数据
 function M.send_custom_event(id, table)
+    ---@diagnostic disable-next-line: type-param-mismatch
     GameAPI.send_event_custom(id, table)
 end
 
@@ -975,6 +976,9 @@ function M.download_platform_icon(url, icon, callback)
     if #download_icon_queue == 1 then
         local function download_one()
             local data = table.remove(download_icon_queue, 1)
+            if not data then
+                return
+            end
             download(data.url, data.icon, function (real_path)
                 xpcall(data.callback, log.error, real_path)
                 if #download_icon_queue > 0 then

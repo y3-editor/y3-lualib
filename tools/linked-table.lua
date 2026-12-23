@@ -197,7 +197,7 @@ end
 --遍历链表，速度较快，但不支持改变当前节点
 ---@param start any
 ---@param revert? boolean
----@return fun():any
+---@return fun(lt: LinkedTable, current: any): any
 ---@return LinkedTable
 ---@return any
 function M:pairsFast(start, revert)

@@ -393,12 +393,14 @@ end
 ---获取技能种类
 ---@return y3.Const.AbilityType type 技能种类
 function M:get_type()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_type() or 0
 end
 
 ---获取技能所在技能位
 ---@return y3.Const.AbilityIndex index 技能所在技能位
 function M:get_slot()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_ability_index() or 0
 end
 
@@ -640,6 +642,7 @@ end
 ---获取技能的指示器类型
 ---@return y3.Const.AbilityPointerType
 function M:get_skill_pointer()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_ability_skill_pointer() or 0
 end
 
@@ -647,6 +650,7 @@ end
 ---@param name py.AbilityKey
 ---@return y3.Const.AbilityPointerType
 function M.get_skill_type_pointer(name)
+    ---@diagnostic disable-next-line: type-return-mismatch
     return GameAPI.get_ability_key_skill_pointer(name)
 end
 

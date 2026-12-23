@@ -10,7 +10,8 @@ local Sequence = Class(NPBehave.ClassName.Sequence, superName, function(self, su
 end)
 
 
-function Sequence:__init(children)
+---@param ... NPBehave.Node
+function Sequence:__init(...)
     self._currentIndex = 0
     return self
 end

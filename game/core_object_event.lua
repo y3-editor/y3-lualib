@@ -15,9 +15,7 @@ function M:event(event_name, ...)
     if config and config.from_global then
         return self:core_subscribe_from_global(event_name, ...)
     end
-    if not rawget(self, 'object_event_manager') then
-        self.object_event_manager = New 'EventManager' (self)
-    end
+
     return self:core_subscribe(event_name, ...)
 end
 
@@ -85,15 +83,20 @@ function M:core_subscribe(event_name, ...)
     local args = {}
     for i, param in ipairs(config.params) do
         if not param.call then
-            local val = extra_args[i]
+            local val = extra_args and extra_args[i]
             if param.resolve then
-                val = param.resolve(extra_args[i])
+                val = param.resolve(val)
             end
             table.insert(args, val)
         end
     end
 
-    local trigger = self.object_event_manager:event(event_name, extra_args, callback)
+    local manager = rawget(self, 'object_event_manager')
+    if not manager then
+        manager = New 'EventManager' (self)
+        self.object_event_manager = manager
+    end
+    local trigger = manager:event(event_name, extra_args, callback)
     ---@diagnostic disable-next-line: undefined-field
     local seq = regist_object_event(self.handle, config.key, function (data)
         ---@diagnostic disable-next-line: invisible

@@ -12,7 +12,7 @@
 ---@overload fun(name: string): self
 local Node = Class("NPBehave.Node")
 
----@class NPBehave.Node: NPBehave.Tool.MethodDecorator
+---@class NPBehave.Node: NPBehave.Tool.MethodDecorator, Class.Base
 Extends('NPBehave.Node', "NPBehave.Tool.MethodDecorator")
 
 

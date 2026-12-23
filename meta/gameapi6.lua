@@ -5536,12 +5536,12 @@ function GameAPI.get_settle_ladder_diff_value(v) end
 --请求更改房间名称
 ---@param room_name string # 房间名称
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_change_room_name(room_name, lua_func, context) end
 
 --请求服务器时间
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_message_from_server(lua_func, context) end
 
 --请求获取最新排行榜的值
@@ -5551,7 +5551,7 @@ function GameAPI.lua_request_get_map_rank(archive_key, lua_func) end
 
 --请求服务器时间
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_time(lua_func, context) end
 
 --请求服务器获取玩家使用道具
@@ -5559,28 +5559,28 @@ function GameAPI.lua_request_server_time(lua_func, context) end
 ---@param count integer # 数量
 ---@param no integer # 道具ID
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_role_use_item(role, count, no, lua_func, context) end
 
 --执行服务器随机池掉落策略
 ---@param role py.Role # 玩家
 ---@param pool_id integer # 随机池ID
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_random_pool_result(role, pool_id, lua_func, context) end
 
 --请求服务器获取商品信息
 ---@param role py.Role # 玩家
 ---@param goods_id string # 商品ID
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_mall_goods_info(role, goods_id, lua_func, context) end
 
 --请求服务器获取商城消耗货币
 ---@param role py.Role # 玩家
 ---@param amount integer # 数量
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_consume_mall_coin(role, amount, lua_func, context) end
 
 --请求服务器购买商品
@@ -5588,108 +5588,108 @@ function GameAPI.lua_request_server_consume_mall_coin(role, amount, lua_func, co
 ---@param count integer # 商品数量
 ---@param no string # 商品ID
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_mall_purchase_goods(role, count, no, lua_func, context) end
 
 --请求服务器获取商城dlc状态
 ---@param role py.Role # 玩家
 ---@param goods_id string # 商品ID
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_mall_dlc_status(role, goods_id, lua_func, context) end
 
 --steam创建房间
 ---@param room_name string # 房间名称
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 ---@param mode_id? integer # 游戏模式
 ---@param password? string # 房间密码
 function GameAPI.lua_request_server_create_room(room_name, lua_func, context, mode_id, password) end
 
 --steam请求房间列表
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 ---@param page_index string # 房间页数
 function GameAPI.lua_request_server_room_list_info(lua_func, context, page_index) end
 
 --steam请求加入房间
 ---@param room_id integer # 房间id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 ---@param password string # 房间密码
 function GameAPI.lua_request_server_join_room(room_id, lua_func, context, password) end
 
 --steam请求房间信息
 ---@param aid integer # 玩家id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_room_info(aid, lua_func, context) end
 
 --steam请求房间开始游戏
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_room_strat_game(lua_func, context) end
 
 --steam邀请玩家加入房间
 ---@param aid integer # 玩家id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_invite_player_join_room(aid, lua_func, context) end
 
 --steam接受房间邀请
 ---@param aid integer # 玩家id
 ---@param room_id integer # 房间id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_reply_room_invite(aid, room_id, lua_func, context) end
 
 --steam交换房间槽位
 ---@param slot_index integer # 槽位
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_change_room_slot(slot_index, lua_func, context) end
 
 --steam交换房主
 ---@param aid integer # 玩家id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_change_owner(aid, lua_func, context) end
 
 --steam退出房间
 ---@param aid integer # 玩家id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_exit_room(aid, lua_func, context) end
 
 --steam踢出房间
 ---@param aid integer # 玩家id
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_kick_from_room(aid, lua_func, context) end
 
 --steam改变位置状态
 ---@param slot_index integer # 槽位
 ---@param state integer # 槽位
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_set_site_state(slot_index, state, lua_func, context) end
 
 --steam更改房间密码
 ---@param pass_word string # 密码
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_change_room_password(pass_word, lua_func, context) end
 
 --steam更改房间等级
 ---@param level_min string # 最小等级
 ---@param level_max string # 最大等级
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_server_change_room_level_limit(level_min, level_max, lua_func, context) end
 
 --steam查询自己的队伍信息
 ---@param lua_func function # 回调函数
----@param context py.Dict # 回调传参
+---@param context py.Table # 回调传参
 function GameAPI.lua_request_my_team_info(lua_func, context) end
 
 --删除牵引力
@@ -5703,7 +5703,7 @@ function GameAPI.api_destroy_force(force_id) end
 ---@param max_speed py.Fixed # 最大速度
 ---@param min_speed py.Fixed # 最小速度
 ---@param acc py.Fixed # 加速度
----@return integer # 牵引力对象
+---@return py.Force # 牵引力对象
 function GameAPI.create_force_direction(target_unit, force_angle, speed, max_speed, min_speed, acc) end
 
 --创建牵引力点
@@ -5713,7 +5713,7 @@ function GameAPI.create_force_direction(target_unit, force_angle, speed, max_spe
 ---@param max_speed py.Fixed # 最大速度
 ---@param min_speed py.Fixed # 最小速度
 ---@param acc py.Fixed # 加速度
----@return integer # 牵引力对象
+---@return py.Force # 牵引力对象
 function GameAPI.create_force_point(target_unit, force_point, speed, max_speed, min_speed, acc) end
 
 --创建牵引力目标
@@ -5723,7 +5723,7 @@ function GameAPI.create_force_point(target_unit, force_point, speed, max_speed, 
 ---@param max_speed py.Fixed # 最大速度
 ---@param min_speed py.Fixed # 最小速度
 ---@param acc py.Fixed # 加速度
----@return integer # 牵引力对象
+---@return py.Force # 牵引力对象
 function GameAPI.create_force_target(target_unit, force_unit, speed, max_speed, min_speed, acc) end
 
 --设置图片颜色(hex)

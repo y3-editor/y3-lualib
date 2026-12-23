@@ -1,5 +1,3 @@
----@diagnostic disable: deprecated
-
 local rawset = rawset
 local rawget = rawget
 
@@ -38,18 +36,20 @@ M._classConfig = {}
 ---@private
 M._errorHandler = error
 
----@class Class.Base
+---@class Class.Base: Class.Object
 ---@field public  __init?  fun(self: any, ...)
 ---@field public  __del?   fun(self: any)
 ---@field public  __alloc? fun(self: any)
+
+---@class Class.Object
 ---@field package __call   fun(self: any, ...)
----@field package __name string
----@field public  __getter table
----@field public  __setter table
+---@field(protected, package) __name string
+---@field(protected, package) __getter table
+---@field(protected, package) __setter table
 ---@field package __getterKeys? any[]
 ---@field package __preset__?  table<any, true>
----@field package __keyMap?    table<any, integer>
----@field package __keyMapRev? table<integer, any>
+---@field package __keyMap?    table<any, integer|false>
+---@field package __keyMapRev? table<integer, string>
 ---@field package __buildKeyMap? fun()
 ---@field public  __super  Class.Base
 ---@field package __config Class.Config
@@ -72,23 +72,23 @@ M._errorHandler = error
 ---@field private mergedCompress? string[]
 local Config = {}
 
----@param name string | table
+---@param name string | Class.Object
 ---@return Class.Config
 function M.getConfig(name)
-    if type(name) == 'table' then
-        name = name.__name
-    end
-    if not M._classConfig[name] then
-        M._classConfig[name] = setmetatable({
-            name         = name,
+    local className = type(name) == 'string' and name or name.__name
+    local config = M._classConfig[className]
+    if not config then
+        config = setmetatable({
+            name         = className,
             extendsMap   = {},
             extendsList  = {},
             extendsRev   = {},
             superCache   = {},
             compress     = {},
         }, { __index = Config })
+        M._classConfig[className] = config
     end
-    return M._classConfig[name]
+    return config
 end
 
 --- 取字段的实际存储键（压缩字段为整数槽位）
@@ -123,18 +123,20 @@ local function getterKeys(class)
 end
 
 -- 定义一个类
----@generic T: string
----@generic Super: string
----@param name  `T`
+---@generic T, Super
+---@declareclass name: Class.Object
+---@field(protected, package) __getter { [any]: fun(self: T): (any, boolean?) }
+---@param name `T`
 ---@param super? `Super`
----@param superInit? fun(self: Class, super: Super, ...)
+---@param superInit? fun(self: T, super: fun(...), ...)
 ---@return T
 ---@return Class.Config
 function M.declare(name, super, superInit)
     local config = M.getConfig(name)
-    if M._classes[name] then
+    local existing = M._classes[name]
+    if existing then
         config:reset()
-        return M._classes[name], config
+        return existing, config
     end
     local class  = {}
     local getter = {}
@@ -176,7 +178,7 @@ function M.declare(name, super, superInit)
     ---@param k any
     ---@return any
     local function getterFuncWithCompress(self, k)
-        local ik = keyMap[k]
+        local ik = keyMap and keyMap[k]
         if ik then
             local v = rawget(self, ik)
             if v ~= nil then
@@ -224,7 +226,7 @@ function M.declare(name, super, superInit)
     ---@param v any
     ---@return any
     local function setterFuncWithCompress(self, k, v)
-        local ik = keyMap[k]
+        local ik = keyMap and keyMap[k]
         if ik then
             if rawget(self, ik) ~= nil then
                 rawset(self, ik, v)
@@ -323,20 +325,18 @@ function M.declare(name, super, superInit)
                 return next, self, nil
             end
             buildKeyMap()
-            ---@cast keyMap -?
-            ---@cast keyMapRev -?
             return function (_, k)
                 local ik
                 if k == nil then
                     ik = nil
-                elseif type(k) == 'string' and keyMap[k] then
+                elseif type(k) == 'string' and keyMap and keyMap[k] then
                     -- 上一次返回的是原始压缩 key，需要换回 integer slot
                     ik = keyMap[k]
                 else
                     ik = k
                 end
                 local nk, nv = next(self, ik)
-                if type(nk) == 'number' and keyMapRev[nk] then
+                if type(nk) == 'number' and keyMapRev and keyMapRev[nk] then
                     return keyMapRev[nk], nv
                 end
                 return nk, nv
@@ -378,9 +378,9 @@ function M.declare(name, super, superInit)
 end
 
 -- 获取一个类
----@generic T: string
+---@generic T
 ---@param name `T`
----@return T
+---@return T?
 function M.get(name)
     return M._classes[name]
 end
@@ -392,11 +392,19 @@ function M.alias(name, creator)
     M._alias[name] = creator
 end
 
+--[[@@@ alias(transparent) Class.Resolve<T: string | table>
+    local name = T:valueType()
+    if name == 'string' then return lua.type(T) end
+    if name == 'table' then return T end
+    return lua.type(name) or T
+]]
+---@alias(transparent) Class.Instance<T: table> T & Lua.Constructor<T, '__init', fun(): T>
+
 -- 实例化一个类
----@generic T: string
----@param name `T`
+---@generic T: string | table
+---@param name T
 ---@param tbl? table
----@return T | fun(...):T
+---@return Class.Instance<Class.Resolve<T>>
 function M.new(name, tbl)
     local class = M._classes[name]
     if not class then
@@ -483,13 +491,12 @@ end
 
 ---@class Class.ExtendsInfo
 ---@field name string
----@field init? fun(self: any, super: (fun(...): Class.Base), ...)
+---@field init? fun(self: any, super: fun(...), ...)
 
----@generic Class: string
----@generic Extends: string
----@param name `Class` | table
+---@generic Name: string | table, Extends
+---@param name Name
 ---@param extendsName `Extends`
----@param init? fun(self: Class, super: Extends, ...)
+---@param init? fun(self: Class.Resolve<Name>, super: fun(...), ...)
 function M.extends(name, extendsName, init)
     local config = M.getConfig(name)
     config:extends(extendsName, init)
@@ -526,9 +533,9 @@ function Config:super(name)
     return self.superCache[name]
 end
 
----@generic Extends: string
+---@generic Extends
 ---@param extendsName `Extends`
----@param init? fun(self: self, super: Extends, ...)
+---@param init? fun(self: any, super: fun(...), ...)
 function Config:extends(extendsName, init)
     if type(init) ~= 'nil' and type(init) ~= 'function' then
         M._errorHandler('init must be nil or function')
@@ -621,7 +628,7 @@ function Config:buildInitPlan()
             -- 父类链整条都被去重了（菱形）→ super() 必报错
             initCalls[#initCalls+1] = function (obj, ...)
                 local superCount = 0
-                local function super(...)
+                local function super()
                     superCount = superCount + 1
                     if superCount > 1 then
                         M._errorHandler(('super can only be called once in extends of class %q'):format(selfName))
@@ -711,7 +718,8 @@ function Config:init()
     end
     self.inited = true
     self:getInitOrder() -- 触发循环继承检查并构建 initOrder 缓存
-    self.extendsKeys = {}
+    local extendsKeys = {}
+    self.extendsKeys = extendsKeys
 
     local class = M._classes[self.name]
     for _, info in ipairs(self.extendsList) do
@@ -727,19 +735,19 @@ function Config:init()
         --复制父类的字段与 getter 和 setter
         for k, v in pairs(extends) do
             if not class[k] and not k:match '^__' then
-                self.extendsKeys[k] = true
+                extendsKeys[k] = true
                 class[k] = v
             end
         end
         for k, v in pairs(extends.__getter) do
             if not class.__getter[k] then
-                self.extendsKeys[k] = true
+                extendsKeys[k] = true
                 class.__getter[k] = v
             end
         end
         for k, v in pairs(extends.__setter) do
             if not class.__setter[k] then
-                self.extendsKeys[k] = true
+                extendsKeys[k] = true
                 class.__setter[k] = v
             end
         end
@@ -832,9 +840,10 @@ local isInstanceMap = setmetatable({}, { __index = function (isInstanceMap, myNa
 end })
 
 ---检查一个对象是否是某个类的实例
----@param obj any
----@param targetName string
----@return boolean
+---@generic T, C = any
+---@param obj T
+---@param targetName `C`
+---@return Is<T, C>
 function M.isInstanceOf(obj, targetName)
     local myName = M.type(obj)
     if not myName then
@@ -847,13 +856,12 @@ end
 --- 清理一个对象的临时缓存。
 --- 所有 getter 字段上的值都会被清空，下次访问时重新计算。
 --- `class.preset` 写入的值与类默认值不会被清理。
----@param obj Class.Base
+---@param obj Class.Object
 function M.flush(obj)
     local class = getmetatable(obj)
     if not class or not class.__getter then
         return
     end
-    ---@cast class Class.Base
     local keys = getterKeys(class)
     local presets = rawget(obj, '__preset__')
     if presets then
@@ -872,7 +880,7 @@ end
 
 --- 写入一个固定值：该字段不会被 `flush` 清理，getter 也不会再被调用。
 --- 用于给个别实例预置答案（如常量节点的固定推导结果）。
----@param obj Class.Base
+---@param obj Class.Object
 ---@param key any # 字段名
 ---@param value any
 function M.preset(obj, key, value)
@@ -881,7 +889,6 @@ function M.preset(obj, key, value)
     if not class or not class.__getter then
         return
     end
-    ---@cast class Class.Base
     local presets = rawget(obj, '__preset__')
     if not presets then
         presets = {}
@@ -903,6 +910,8 @@ function M.compressKeys(name, keys)
     config:reset()
 end
 
+---@param name string | table
+---@param nreq integer
 function M.presize(name, nreq)
     local config = M.getConfig(name)
     config.presize = nreq

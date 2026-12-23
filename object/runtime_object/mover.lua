@@ -120,7 +120,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
         mover = m
     end
 
-    ---@type fun(mover: py.Mover, unit: py.Unit)?
     local on_hit
     if mover_data.on_hit and mover_unit.type ~= 'particle' then
         on_hit = function ()
@@ -130,7 +129,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
         end
     end
 
-    ---@type fun(mover: py.Mover)?
     local on_block
     if mover_data.on_block and mover_unit.type ~= 'particle' then
         on_block = function ()
@@ -138,7 +136,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
         end
     end
 
-    ---@type fun(mover: py.Mover)?
     local on_finish
     if mover_data.on_finish then
         on_finish = function ()
@@ -146,7 +143,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
         end
     end
 
-    ---@type fun(mover: py.Mover)?
     local on_break
     if mover_data.on_break then
         on_break = function ()
@@ -155,7 +151,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
     end
 
     -- TODO 目前没有运动移除的全局事件，因此在每个运动的移除回调中析构自己
-    ---@type fun(mover: py.Mover)
     local on_remove = function ()
         Delete(mover)
         if mover_data.on_remove then
@@ -166,7 +161,6 @@ function M.wrap_callbacks(mover_unit, mover_data)
     ---@cast mover_data Mover.CreateData.Target 
     local on_miss
     if mover_data.on_miss then
-        ---@type fun(mover: py.Mover)
         local miss_func = mover_data.on_miss
         on_miss = function (_)
             xpcall(miss_func, log.error, mover)
@@ -190,9 +184,11 @@ function M.wrap_internal_callbacks(mover_data)
 
     ---@type fun(mover: py.Mover, unit: py.Unit?)?
     if mover_data.on_hit then
-        ---@type fun(mover: py.Mover, unit: py.Unit?)
+        -- 引擎直接引用 mover_data，调用 on_hit 时只传单位 ID。
+        -- 先保存业务回调，再原地包装，让业务层收到 Mover 和 Unit 对象。
         local hit_func = mover_data.on_hit
-        ---@param unit_id integer
+        ---@param unit_id py.UnitID
+        ---@diagnostic disable-next-line: type-assign-mismatch
         mover_data.on_hit = function (unit_id)
             -- local py_unit = GameAPI.get_mover_collide_unit()
             local unit = y3.unit.get_by_id(unit_id)
@@ -201,7 +197,6 @@ function M.wrap_internal_callbacks(mover_data)
     end
 
     if mover_data.on_block then
-        ---@type fun(mover: py.Mover)
         local block_func = mover_data.on_block
         mover_data.on_block = function ()
             xpcall(block_func, log.error, mover)
@@ -209,7 +204,6 @@ function M.wrap_internal_callbacks(mover_data)
     end
 
     if mover_data.on_finish then
-        ---@type fun(mover: py.Mover)
         local finish_func = mover_data.on_finish
         mover_data.on_finish = function ()
             xpcall(finish_func, log.error, mover)
@@ -217,7 +211,6 @@ function M.wrap_internal_callbacks(mover_data)
     end
 
     if mover_data.on_break then
-        ---@type fun(mover: py.Mover)
         local break_func = mover_data.on_break
         mover_data.on_break = function ()
             xpcall(break_func, log.error, mover)
@@ -226,7 +219,6 @@ function M.wrap_internal_callbacks(mover_data)
 
     -- TODO 目前没有运动移除的全局事件，因此在每个运动的移除回调中析构自己
 
-    ---@type fun(mover: py.Mover)
     local remove_func = mover_data.on_remove
     mover_data.on_remove = function ()
         Delete(mover)
@@ -237,7 +229,6 @@ function M.wrap_internal_callbacks(mover_data)
 
     ---@cast mover_data Mover.CreateData.Target 
     if mover_data.on_miss then
-        ---@type fun(mover: py.Mover)
         local miss_func = mover_data.on_miss
         mover_data.on_miss = function ()
             -- local py_unit = GameAPI.get_mover_collide_unit()

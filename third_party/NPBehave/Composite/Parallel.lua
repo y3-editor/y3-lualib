@@ -14,7 +14,7 @@ end)
 
 ---@param successPolicy NPBehave.Enum.ParallelPolicy
 ---@param failurePolicy NPBehave.Enum.ParallelPolicy
----@param ... NPBehave.Node[]
+---@param ... NPBehave.Node
 ---@return self
 function Parallel:__init(successPolicy, failurePolicy, ...)
     self._successPolicy = successPolicy

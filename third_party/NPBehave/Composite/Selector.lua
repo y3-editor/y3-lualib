@@ -9,7 +9,8 @@ local Selector = Class(NPBehave.ClassName.Selector, superName, function(self, su
     super("Selector", ...)
 end)
 
-function Selector:__init(children)
+---@param ... NPBehave.Node
+function Selector:__init(...)
     self._currentIndex = 0
     return self
 end

@@ -108,11 +108,12 @@ function M.init()
     M.log = io.open(script_path:match('^(.-)%?') .. '/.log/gctrace.log', 'w+b')
         or  io.open('gctrace.log', 'w+b')
 
-    if M.log then
-        M.log:setvbuf 'no'
+    local file = M.log
+    if file then
+        file:setvbuf 'no'
         M.print = function (msg)
-            M.log:write(msg, '\n')
-            M.log:flush()
+            file:write(msg, '\n')
+            file:flush()
         end
     end
 

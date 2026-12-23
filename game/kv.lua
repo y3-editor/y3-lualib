@@ -39,7 +39,7 @@ local apiAlias = {
 
 ---@class KV
 ---@field private handle? unknown
----@field private kv_key? string
+---@field protected kv_key? string
 ---@field private key? integer
 local M = Class 'KV'
 
@@ -192,7 +192,7 @@ function M:kv_save(key, value)
     if self.handle then
         kv_save_from_handle(self.handle, key, value)
     end
-    if self.kv_key then
+    if self.kv_key and self.key then
         kv_save_from_key(self.kv_key, self.key, key, value)
     end
 end
@@ -204,7 +204,7 @@ function M:kv_has(key)
     if self.handle then
         return kv_has_from_handle(self.handle, key)
     end
-    if self.kv_key then
+    if self.kv_key and self.key then
         return kv_has_from_key(self.kv_key, self.key, key)
     end
     return false
@@ -215,7 +215,7 @@ function M:kv_remove(key)
     if self.handle then
         kv_remove_from_handle(self.handle, key)
     end
-    if self.kv_key then
+    if self.kv_key and self.key then
         kv_remove_from_key(self.kv_key, self.key, key)
     end
 end
@@ -228,7 +228,7 @@ function M:kv_load(key, lua_type)
     if self.handle then
         return kv_load_from_handle(self.handle, key, lua_type)
     end
-    if self.kv_key then
+    if self.kv_key and self.key then
         return kv_load_from_key(self.kv_key, self.key, key, lua_type)
     end
     return nil

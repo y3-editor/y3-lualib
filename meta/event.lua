@@ -9559,7 +9559,7 @@ M.config["玩家-发送消息"] = {
 ---@class EventParam.ET_EVENT_CUSTOM
 ---@field c_param_1 integer # 事件参数
 ---@field c_param_dict py.Dict # 自定义参数列表
----@field data table # 
+---@field data table | py.Dict # 自定义事件数据
 ---@field event string # 
 ---@alias EventParam.游戏-消息 EventParam.ET_EVENT_CUSTOM
 --自定义事件

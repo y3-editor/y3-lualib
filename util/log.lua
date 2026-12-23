@@ -1,8 +1,8 @@
 require 'y3.tools.log'
 
 ---@param path string
----@param mode openmode
----@return file*?
+---@param mode Lua.OpenMode
+---@return Lua.File?
 ---@return string? errmsg
 local function io_open(path, mode)
     if not io then

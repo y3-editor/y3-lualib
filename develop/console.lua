@@ -1,4 +1,3 @@
----@diagnostic disable-next-line: undefined-global
 local console_tips_match = console_tips_match
 
 ---@class Develop.Console

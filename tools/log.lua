@@ -1,5 +1,5 @@
 ---@class Log
----@field private file? file*
+---@field private file? Lua.File
 ---@field private option Log.Option
 ---@field private logLevel table<Log.Level, integer>
 ---@field private needTraceBack table<Log.Level, boolean>
@@ -68,7 +68,7 @@ end
 ---@class Log.Option
 ---@field maxSize? integer # 日志文件的最大大小
 ---@field path? string # 日志文件的路径，与file二选一
----@field file? file* # 日志文件对象，与path二选一
+---@field file? Lua.File # 日志文件对象，与path二选一
 ---@field print? fun(level: Log.Level, message: string, timeStamp: string) # 额外的打印回调
 ---@field level? Log.Level # 日志等级，低于此等级的日志将不会被记录
 ---@field logLevel? table<Log.Level, integer> # 自定义日志等级
@@ -78,8 +78,8 @@ end
 ---@field traceback? (fun(message: string, level: integer): string) # 获取堆栈的函数，默认为debug.traceback
 
 ---@param path string
----@param mode openmode
----@return file*?
+---@param mode Lua.OpenMode
+---@return Lua.File?
 ---@return string? errmsg
 local function ioOpen(path, mode)
     if not io then
@@ -205,7 +205,7 @@ function M:build(level, exStack, ...)
 
     local info = debug.getinfo(2 + exStack, 'Sl')
     local sourceStr
-    if info.currentline == -1 then
+    if not info or info.currentline == -1 then
         sourceStr = '?'
     else
         sourceStr = ('%s:%d'):format(info.short_src, info.currentline)

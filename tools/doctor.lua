@@ -11,7 +11,6 @@ local sformat        = string.format
 local getregistry    = debug.getregistry
 local getmetatable   = debug.getmetatable
 local getupvalue     = debug.getupvalue
----@diagnostic disable-next-line: deprecated
 local getuservalue   = debug.getuservalue or debug.getfenv
 local getlocal       = debug.getlocal
 local getinfo        = debug.getinfo
@@ -19,7 +18,7 @@ local maxinterger    = 10000
 local mathType       = math.type
 local _G             = _G
 local registry       = getregistry()
-local ccreate        = coroutine.create
+local ccreate        = coroutine.create or function () return nil end
 local setmetatable   = setmetatable
 local error          = error
 local multiUserValue = _VERSION == 'Lua 5.4'
@@ -510,6 +509,7 @@ m.snapshot = private(function ()
         type = 'root',
         info = find(registry),
     }
+    assert(root.info)
     if not registry[1] then
         root.info[#root.info+1] = private {
             type = 'thread',

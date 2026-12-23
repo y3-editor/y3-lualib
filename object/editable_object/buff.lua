@@ -174,12 +174,14 @@ end
 ---获取魔法效果类型
 ---@return y3.Const.ModifierType type 魔法效果类型
 function M:get_buff_type()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_modifier_type("modifier_type") or 0
 end
 
 ---获取魔法效果影响类型
 ---@return y3.Const.EffectType type 魔法效果影响类型
 function M:get_buff_effect_type()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return self.handle:api_get_modifier_effect_type("modifier_effect") or 0
 end
 

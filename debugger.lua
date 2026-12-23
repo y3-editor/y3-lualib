@@ -8,8 +8,9 @@ end
 
 local function dofile(filename)
     local f = assert(io.open(filename))
-    local str = f:read "*a"
+    local str, err = f:read "*a"
     f:close()
+    assert(str, err)
     return assert(load(str, "=(debugger.lua)"))(filename)
 end
 

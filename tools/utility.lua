@@ -475,7 +475,26 @@ local esc = {
     ['\n'] = '\\\n',
 }
 
+local function escapeInvalidUtf8(str)
+    local result = {}
+    local start = 1
+    while true do
+        local _, invalid = utf8Len(str, start)
+        if not invalid then
+            result[#result+1] = str:sub(start)
+            break
+        end
+        result[#result+1] = str:sub(start, invalid - 1)
+        result[#result+1] = ('\\%03d'):format(stringByte(str, invalid))
+        start = invalid + 1
+    end
+    return tableConcat(result)
+end
+
 function m.viewString(str, quo)
+    if not utf8Len(str) then
+        str = escapeInvalidUtf8(str)
+    end
     if not quo then
         if str:find('[\r\n]') then
             quo = '[['
@@ -920,7 +939,6 @@ function m.multiTable(max, default)
     if default and type(default) ~= 'function' then
         local value = default
         default = function () return value end
-        ---@cast default function
     end
     for i = 1, max - 1 do
         if i < max - 1 then
@@ -1036,6 +1054,39 @@ function m.arrayDiff(total, part)
     end
 
     return diff
+end
+
+---@generic T
+---@param lists T[][] # 参与求交集的数组（顺序以第一个数组为准）
+---@return T[] # 交集中的元素（去重）
+function m.arrayIntersect(lists)
+    local result = {}
+    local first  = lists[1]
+    if not first then
+        return result
+    end
+    ---@type table<any, true>[]
+    local sets = {}
+    for i = 2, #lists do
+        sets[#sets + 1] = m.arrayToHash(lists[i])
+    end
+    local mark = {}
+    for _, v in ipairs(first) do
+        if not mark[v] then
+            mark[v] = true
+            local inAll = true
+            for _, set in ipairs(sets) do
+                if not set[v] then
+                    inAll = false
+                    break
+                end
+            end
+            if inAll then
+                result[#result + 1] = v
+            end
+        end
+    end
+    return result
 end
 
 m.MODE_K  = { __mode = 'k' }
@@ -1444,6 +1495,43 @@ function m.asKey(str)
     return ('[%q]'):format(str)
 end
 
+---@param ... table
+---@return table
+function m.mergeStruct(...)
+    local result
+    local copyed = {}
+
+    local function merge(a, b)
+        if copyed[b] then
+            return copyed[b]
+        end
+        if type(b) ~= 'table' then
+            return b
+        end
+        if not a then
+            a = {}
+        end
+        copyed[b] = a
+        local usedKeys = {}
+        for i, v in ipairs(b) do
+            a[#a+1] = v
+            usedKeys[i] = true
+        end
+        for k, v in pairs(b) do
+            if not usedKeys[k] then
+                a[k] = merge(a[k], v)
+            end
+        end
+        return a
+    end
+
+    for _, t in ipairs { ... } do
+        result = merge(result, t)
+    end
+
+    return result
+end
+
 ---@param job function
 ---@param finish fun(duration: number)
 ---@return any
@@ -1635,6 +1723,42 @@ function m.setMetaMethod(obj, name, value)
     else
         setmetatable(obj, { [name] = value })
     end
+end
+
+---判断一张表是否是严格数组（即索引从 1 开始且连续的数组）。
+---空表不认为是严格数组。
+---@param t table
+---@return boolean
+function m.isStrictList(t)
+    if t[1] == nil then
+        return false
+    end
+    local n = 0
+    for _ in pairs(t) do
+        n = n + 1
+    end
+    for i = 1, n do
+        if t[i] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+---@generic T
+---@param value T|T[]
+---@return T[]
+function m.toList(value)
+    if type(value) ~= 'table' then
+        return { value }
+    end
+    if not next(value) then
+        return value
+    end
+    if m.isStrictList(value) then
+        return value
+    end
+    return { value }
 end
 
 return m

@@ -10,4 +10,5 @@
 ---@field uiMgr UIManager UI管理器
 local M = {}
 
+---@diagnostic disable-next-line: type-missing-fields
 return M

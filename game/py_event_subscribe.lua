@@ -11,10 +11,10 @@ local M = Class 'PYEventRegister'
 M.trigger_id_counter = y3.util.counter()
 
 ---@private
----@param event_key y3.Const.EventType
+---@param event_key string
 ---@param event_params py.Dict
 ---@param extra_args? any[]
----@return table
+---@return table | py.Dict
 function M.convert_py_params(event_key, event_params, extra_args)
     -- 通过引擎事件 key 查找对应的事件配置
     local event_data = event_module.get_event_params_by_key(event_key)
@@ -29,7 +29,7 @@ function M.convert_py_params(event_key, event_params, extra_args)
 end
 
 ---@private
----@param event_name y3.Const.EventType
+---@param event_name string
 ---@param event_data table
 ---@param event_params py.Dict
 ---@return table
@@ -93,7 +93,7 @@ function M.build_params_lazy_mt(event_data)
 end
 
 ---@private
----@param event_key y3.Const.EventType
+---@param event_key string
 ---@param event_data table
 ---@param event_params py.Dict
 ---@param extra_args? any[]
@@ -171,7 +171,7 @@ end
 
 ---@class PYEventRef
 ---@field count integer
----@field trg_id integer
+---@field trg_id? integer
 ---@field args? any[]
 
 ---@private
@@ -268,7 +268,7 @@ function M.remove_py_trigger(trigger_id)
     M.removed_ids[#M.removed_ids+1] = trigger_id
 end
 
----@param event_name y3.Const.EventType # 注册给引擎的事件名
+---@param event_name string # 注册给引擎的事件名
 ---@param extra_args? any[] # 额外参数
 function M.event_register(event_name, extra_args)
     local py_event_name = get_py_event_name(event_name)
@@ -278,7 +278,7 @@ function M.event_register(event_name, extra_args)
         return
     end
 
-    ---@type y3.Const.EventType | { [1]: y3.Const.EventType, [integer]: any }
+    ---@type string | { [1]: string, [integer]: any }
     local py_event = py_event_name
     local py_addition, py_args = extract_addition(event_name, extra_args)
     if py_args and #py_args > 0 then
@@ -310,7 +310,7 @@ function M.event_unregister(event_name, extra_args)
         return
     end
 
-    local trigger_id = ref.trg_id
+    local trigger_id = assert(ref.trg_id)
     table.insert(M.removed_ids, trigger_id)
 
     -- 建一个占位的触发器，以尽快释放引用

@@ -47,7 +47,7 @@ M.pausePollInterval = 0.1 -- 追帧期间轮询广播状态的间隔（客户端
 ---@field pyexec fun(code: string): integer
 ---@field sync_broadcast_state fun(): integer
 
----@type fun(code: string): integer
+---@type (fun(code: string): integer)?
 local pyexec = rawget(_G, 'GameAPI') and GameAPI.pyexec
 if pyexec then
     pyexec [===[
@@ -190,6 +190,9 @@ local function startWorker(dispose)
                 break
             end
             local current = table.remove(M.queue, 1)
+            if not current then
+                goto continue
+            end
             local id, bin = current[1], current[2]
             if limit >= #bin then
                 limit = limit - #bin

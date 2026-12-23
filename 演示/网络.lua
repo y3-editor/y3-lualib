@@ -71,7 +71,11 @@ function M.test2()
         --读取包体，格式为json
         local jsonStr = read(len)
         --解析json
-        local json = y3.json.decode(jsonStr)
+        local ok, json = pcall(y3.json.decode, jsonStr)
+        if not ok or type(json) ~= 'table' then
+            print('收到无效的 JSON 消息')
+            return
+        end
 
         print('收到数据：')
         print('count:', json.count)

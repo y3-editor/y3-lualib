@@ -5,18 +5,17 @@ local fsm = {}
 
 ---Create a new fsm object
 ---@class fsm # fsm object
----@field states table<string, fsm.State>|nil The states of the fsm
+---@field states table<string, fsm.State> The states of the fsm
 ---@field transitions table<string, table<string, boolean>> The transitions of the fsm
 ---@field current_state fsm.State|nil The current state of the fsm
 
----@alias fsm.State table<string, function> The state of the fsm
----@alias fsm.OnEnter fun(any...): boolean The function to be called when entering the
+---@alias fsm.OnEnter fun(...: any): boolean The function to be called when entering the state
 ---@alias fsm.OnExit fun(): boolean The function to be called when exiting the state
 ---@return fsm # fsm object
 function fsm:new()
     ---@type fsm
     local new_statem = {
-        states = nil,
+        states = {},
         transitions = {},
         current_state = nil
     }
@@ -80,6 +79,10 @@ end
 ---@param on_enter fsm.OnEnter The function to be called when entering the state
 ---@param on_exit fsm.OnExit|nil The function to be called when exiting the state
 function fsm:add_state(state_name, on_enter, on_exit)
+    ---@class fsm.State
+    ---@field name string
+    ---@field onEnter fsm.OnEnter
+    ---@field onExit? fsm.OnExit
     local state = {
         name = state_name,
         onEnter = on_enter,

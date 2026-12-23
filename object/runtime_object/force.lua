@@ -1,5 +1,5 @@
 ---@class Force
----@field handle integer
+---@field handle py.Force
 local M = Class 'Force'
 
 M.type = 'force'
@@ -10,7 +10,7 @@ function M:__tostring()
     )
 end
 
----@param handle integer
+---@param handle py.Force
 ---@return self
 function M:__init(handle)
     self.handle = handle

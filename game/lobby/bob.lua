@@ -31,6 +31,7 @@ local leave_reason = {
 
 ---@class LobbyBob: CustomEvent, GCHost
 ---@field chat_event? Trigger
+---@field env? string
 ---@field event_on fun(self: LobbyBob, event: '准备就绪', callback: fun(trg: Trigger)): Trigger
 ---@field event_on fun(self: LobbyBob, event: '匹配服务不可用', callback: fun(trg: Trigger, reason: any)): Trigger
 ---@field event_on fun(self: LobbyBob, event: '在线状态变化', callback: fun(trg: Trigger, state: Bob.State)): Trigger
@@ -70,11 +71,9 @@ M.score = 0
 
 ---@alias Bob.ChatType '聊天' | '系统'
 
----@class LobbyBob.ChatInfo
----@field mode Bob.ChatType
----@field time integer
----@field message string
----@field chat? LobbyBob.ChatData
+---@alias LobbyBob.ChatInfo
+---| { mode: '系统', time: integer, message: string }
+---| { mode: '聊天', time: integer, message: string, type: integer, chat: LobbyBob.ChatData }
 
 local function to_positive_integer(value)
     if type(value) ~= 'number' then
@@ -506,7 +505,7 @@ function M:check_update(callback)
             return
         end
         local decode_ok, data = pcall(y3.json.decode, body)
-        if not decode_ok then
+        if not decode_ok or type(data) ~= 'table' then
             log.error('【BOB】【版本检查】result=remote-parse-failed',
                 'error=', tostring(data),
                 'local=', tostring(local_version),
@@ -1121,6 +1120,13 @@ function M:get_team_info(aid, response)
     end, aid, function(arg)
         return arg
     end)
+end
+
+---只读取已缓存的玩家信息，不发起请求。
+---@param aid integer
+---@return LobbyBob.PlayerInfo?
+function M:_get_cached_player_info(aid)
+    return self.player_infos[aid]
 end
 
 --获取玩家信息

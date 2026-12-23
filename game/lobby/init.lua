@@ -978,12 +978,15 @@ local function build_players_from_members(members)
     return players, selected_players
 end
 
-local function has_multiple_team_members(client)
+local function get_multiple_team_members(client)
     if not client or not client:is_in_team() then
-        return false
+        return nil
     end
-    local members = client.team_info and client.team_info.members or {}
-    return #members >= 2
+    local members = client.team_info and client.team_info.members
+    if members and #members >= 2 then
+        return members
+    end
+    return nil
 end
 
 function M._private_dungeon_completion_mode_for_eca(params)
@@ -991,7 +994,7 @@ function M._private_dungeon_completion_mode_for_eca(params)
         return 'request_only'
     end
     local client = client_api.get()
-    if has_multiple_team_members(client) then
+    if get_multiple_team_members(client) then
         return 'async'
     end
     return 'request_only'
@@ -1018,12 +1021,13 @@ function M.private_dungeon(params)
         engine_level_id = level_id
     end
     local client = client_api.get()
-    if has_multiple_team_members(client) then
+    local members = get_multiple_team_members(client)
+    if members then
         local game_map_id = trim(params.game_map_id)
         if game_map_id == '' then
             return result.rejected(action, 'invalid_argument', 'game_map_id is required for team private dungeon')
         end
-        local players, selected = build_players_from_members(client.team_info and client.team_info.members or {})
+        local players, selected = build_players_from_members(members)
         local request_data = private_dungeon_result_data('team_bob', 'async_event', level_id, game_mode, max_player)
         request_data.game_map_id = game_map_id
         request_data.engine_level_id = engine_level_id
@@ -1227,7 +1231,8 @@ local function find_cached_player(client, target_aid)
         return nil
     end
     if target_aid and to_integer(client.aid) == target_aid then
-        return client.player_info or {
+        local cached = client._get_cached_player_info and client:_get_cached_player_info(target_aid)
+        return cached or {
             aid = client.aid,
             name = client.name,
             score = client.score,

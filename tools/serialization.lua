@@ -208,6 +208,7 @@ local UInt8Byte = stringByte(UInt8)
 local RowArrayByte = stringByte(RowArray)
 local IntArrayBlock = 256
 local IntArrayFormats = {}
+---@type table<string, { spec: string, [integer]: string? }>
 local ColumnFormats = {}
 local function packFormat(formats, n)
     local format = '<' .. stringRep(formats.spec, n)
@@ -1211,9 +1212,7 @@ local decodeMethods;decodeMethods = {
     end,
     [Custom] = function (ex)
         local value = decode(ex)
-        ---@cast value -?
         local tag = decode(ex)
-        ---@cast tag string | false
         if not ex.hook then
             error('反序列化遇到自定义数据但未提供 hook，tag=' .. tostring(tag or nil))
         end
@@ -1315,7 +1314,7 @@ end
 
 -- 反序列化二进制数据为Lua值。新版本的序列化结果，旧版本无法反序列化。
 ---@param str string
----@param hook? fun(value: Serialization.SupportTypes, tag?: string): Serialization.SupportTypes | nil
+---@param hook? fun(value: Serialization.SupportTypes - nil, tag?: string): Serialization.SupportTypes | nil
 ---@param interrupt? fun() 中断函数，在协程中调用时可在此 coroutine.yield()
 ---@return Serialization.SupportTypes | nil
 function M.decode(str, hook, interrupt)

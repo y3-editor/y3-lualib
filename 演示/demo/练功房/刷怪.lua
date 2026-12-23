@@ -1,5 +1,6 @@
 local M = {}
 
+---@type py.UnitKey[]
 local monster_types = {
     134254286,  -- 人鱼法师
     134246749   -- 雪狐

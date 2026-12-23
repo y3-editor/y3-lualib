@@ -40,6 +40,7 @@ end
 ---【异步】获取当前队伍的状态
 ---@return Steam.TeamState state
 function M.get_team_state()
+    ---@diagnostic disable-next-line: type-return-mismatch
     return GameAPI.steam_get_team_state()
 end
 

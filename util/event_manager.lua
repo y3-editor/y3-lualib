@@ -1,15 +1,15 @@
 ---@class EventManager
----@field private object table
+---@field private object? table
 ---@field private event_map table<string, Event>
 ---@field private stack_list? LinkedTable
 ---@field private disable_once_triggers? Trigger[]
----@overload fun(object: table): self
+---@overload fun(object?: table): self
 local M = Class 'EventManager'
 
 ---@private
 M.fire_lock = 0
 
----@param object table
+---@param object? table
 ---@return self
 function M:__init(object)
     self.object = object

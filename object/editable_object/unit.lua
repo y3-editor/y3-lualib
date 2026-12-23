@@ -182,6 +182,7 @@ end
 function M:get_abilities_by_type(type)
     ---@type Ability[]
     local abilities = {}
+    ---@diagnostic disable-next-line: type-param-mismatch
     local py_list = self.handle:api_get_abilities_by_type(type)
     if not py_list then
         return abilities
@@ -222,6 +223,7 @@ end
 ---@param type_2 y3.Const.AbilityType 第二个技能类型
 ---@param slot_2 y3.Const.AbilityIndex 第二个技能坑位
 function M:switch_ability_by_slot(type_1, slot_1, type_2, slot_2)
+    ---@diagnostic disable-next-line: type-param-mismatch
     self.handle:api_switch_ability_by_index(type_1, slot_1, type_2, slot_2)
 end
 
@@ -237,6 +239,7 @@ end
 ---@param level? integer 等级
 ---@return Ability?
 function M:add_ability(type, id, slot, level)
+    ---@diagnostic disable-next-line: type-param-mismatch
     local py_ability = self.handle:api_add_ability(y3.const.AbilityType[type] or type, id, slot or -1, level or 1)
     if not py_ability then
         return nil
@@ -1278,6 +1281,7 @@ end
 ---单位移除所有指定类型的魔法效果
 ---@param effect_type y3.Const.EffectType 影响类型的魔法效果
 function M:remove_buffs_by_effect_type(effect_type)
+    ---@diagnostic disable-next-line: type-param-mismatch
     self.handle:api_delete_all_modifiers_by_effect_type(effect_type)
 end
 
@@ -1884,6 +1888,7 @@ end
 ---@param effect_type y3.Const.EffectType 魔法效果类型
 ---@return boolean has_modifier_style 有指定类型的魔法效果
 function M:has_buff_by_effect_type(effect_type)
+    ---@diagnostic disable-next-line: type-param-mismatch
     return self.handle:api_has_modifier_type(effect_type) or false
 end
 
@@ -1991,7 +1996,7 @@ end
 
 ---单位属性转单位属性名字
 ---@param key string 属性key
----@return string 属性名字
+---@return string? 属性名字
 function M.attr_to_name(key)
     return GameAPI.unit_attr_to_str(key):match("%((.-)%)")
 end

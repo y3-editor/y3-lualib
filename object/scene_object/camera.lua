@@ -16,6 +16,7 @@ end
 ---@param py_camera integer
 ---@return Camera camera
 function M.get_by_handle(py_camera)
+    ---@diagnostic disable-next-line: type-param-mismatch
     local camera = New 'Camera' (py_camera)
     return camera
 end

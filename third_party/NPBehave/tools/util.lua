@@ -6,8 +6,7 @@ local tableSort = table.sort
 ---@overload fun(): self
 local MethodDecorator = Class 'NPBehave.Tool.MethodDecorator'
 
----@class NPBehave.Tool.BindCallback
----@overload fun(...):any
+---@alias NPBehave.Tool.BindCallback fun(...)
 
 ---函数绑定到对象
 ---@param func fun(...)

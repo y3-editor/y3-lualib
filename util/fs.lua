@@ -1,6 +1,7 @@
 local M = {}
 
-local files
+local files = {}
+local initialized = false
 
 local function normalize(fileName)
     local paths = {}
@@ -8,7 +9,7 @@ local function normalize(fileName)
         if path == '.' then
             -- do nothing
         elseif path == '..' then
-            if #path == 0 then
+            if #paths == 0 then
                 return nil, '路径不能回到根节点之前'
             end
             table.remove(paths)
@@ -22,17 +23,21 @@ local function normalize(fileName)
 end
 
 local function init()
-    if files then
+    if initialized then
         return
     end
-    files = {}
+    local source = _G['game_lua_files']
+    if not source then
+        return
+    end
 
-    for name, content in pairs(_G['game_lua_files']) do
+    for name, content in pairs(source) do
         local fname = normalize(name:gsub('virtual_script/', ''))
         if fname then
             files[fname:lower()] = content
         end
     end
+    initialized = true
 end
 
 ---加载 `script` 目录下的文件，文件名不区分大小写。
