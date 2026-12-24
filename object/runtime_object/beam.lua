@@ -56,9 +56,7 @@ function M.create(data)
     local follow_scale  = data.follow_scale
     local immediate     = data.immediate
     if source.type == 'unit' then
-        ---@cast source Unit
         if target.type == 'point' then
-            ---@cast target Point
             link_sfx = GameAPI.create_link_sfx_from_unit_to_point(
                 key,
                 source.handle,
@@ -72,7 +70,6 @@ function M.create(data)
                 follow_scale
             )
         else
-            ---@cast target Unit
             link_sfx = GameAPI.create_link_sfx_from_unit_to_unit(
                 key,
                 source.handle,
@@ -87,9 +84,7 @@ function M.create(data)
             )
         end
     else
-        ---@cast source Point
         if target.type == 'point' then
-            ---@cast target Point
             link_sfx = GameAPI.create_link_sfx_from_point_to_point(
                 key,
                 source.handle,
@@ -102,7 +97,6 @@ function M.create(data)
                 immediate == nil
             )
         else
-            ---@cast target Unit
             link_sfx = GameAPI.create_link_sfx_from_point_to_unit(
                 key,
                 source.handle,
@@ -150,7 +144,6 @@ end
 function M:set(data)
     local target = data.target
     if target.type == 'point' then
-        ---@cast target Point
         GameAPI.set_link_sfx_point(
             self.handle,
             ---@diagnostic disable-next-line: type-param-mismatch
@@ -162,7 +155,6 @@ function M:set(data)
         )
     end
     if target.type == 'unit' then
-        ---@cast target Unit
         GameAPI.set_link_sfx_unit_socket(
             self.handle,
             ---@diagnostic disable-next-line: type-param-mismatch

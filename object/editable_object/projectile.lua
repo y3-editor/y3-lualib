@@ -182,7 +182,6 @@ function M.create(data)
     end
     local target = data.target
     if target.type == 'point' then
-        ---@cast target Point
         local py_obj = GameAPI.create_projectile_in_scene_new(
             data.key,
             target.handle,
@@ -201,7 +200,6 @@ function M.create(data)
         )
         return M.get_by_handle(py_obj) --[[@as Projectile]]
     else
-        ---@cast target Unit
         if not target:is_destroyed() then
             ---@cast target Unit
             local py_obj = GameAPI.create_projectile_on_socket(

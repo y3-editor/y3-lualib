@@ -137,7 +137,7 @@ local function peekTable(t, ex)
                 if mt then
                     if mt == 'integer' and k > 0 then
                         if maxInteger and k > maxInteger then
-                            maxInteger = k --[[@as integer]]
+                            maxInteger = k
                         end
                     else
                         -- 负整数 / 0 / 浮点 key 不能进入数组形态
@@ -168,7 +168,7 @@ local function peekTable(t, ex)
             if tp == 'number' then
                 if mathType(k) == 'integer' and k > 0 then
                     if maxInteger and k > maxInteger then
-                        maxInteger = k --[[@as integer]]
+                        maxInteger = k
                     end
                 else
                     -- 负整数 / 0 / 浮点 key 不能进入数组形态

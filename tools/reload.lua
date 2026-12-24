@@ -40,7 +40,7 @@ function M:__init(optional)
 
     ---@private
     ---@type table<string, any>
-    self.validMap = optional and optional.list and y3.util.revertMap(optional.list) --[[@as table<string, any>]]
+    self.validMap = optional and optional.list and y3.util.revertMap(optional.list)
 
     ---@private
     self.filter = self.optional and self.optional.filter

@@ -74,7 +74,6 @@ function M.create(data)
     local time      = data.time  or -1.0
     local immediate = data.immediate
     if target.type == 'unit' then
-        ---@cast target Unit
         local socket          = data.socket or 'origin'
         local follow_rotation = data.follow_rotation
         local follow_scale    = data.follow_scale    and true or false
@@ -94,7 +93,6 @@ function M.create(data)
         local ptc = New 'Particle' (py_sfx)
         return ptc
     else
-        ---@cast target Point
         local height = data.height or 0.0
         local py_sfx = GameAPI.create_sfx_on_point(
             data.type,

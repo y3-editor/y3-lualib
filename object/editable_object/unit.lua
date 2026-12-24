@@ -563,16 +563,12 @@ function M:cast(ability, target, extra_target)
     local tar_pos_1, tar_pos_2, tar_unit, tar_item, tar_dest
     if target then
         if target.type == 'point' then
-            ---@cast target Point
             tar_pos_1 = target.handle
         elseif target.type == 'unit' then
-            ---@cast target Unit
             tar_unit = target.handle
         elseif target.type == 'item' then
-            ---@cast target Item
             tar_item = target.handle
         elseif target.type == 'destructible' then
-            ---@cast target Destructible
             tar_dest = target.handle
         end
     end
@@ -624,16 +620,12 @@ function M:use_item(item, target, extra_target)
     local tar_pos_1, tar_pos_2, tar_unit, tar_item, tar_dest
     if target then
         if target.type == 'point' then
-            ---@cast target Point
             tar_pos_1 = target.handle
         elseif target.type == 'unit' then
-            ---@cast target Unit
             tar_unit = target.handle
         elseif target.type == 'item' then
-            ---@cast target Item
             tar_item = target.handle
         elseif target.type == 'destructible' then
-            ---@cast target Destructible
             tar_dest = target.handle
         end
     end
@@ -1812,10 +1804,8 @@ end
 ---@return boolean in_radius 在单位附近
 function M:is_in_radius(other, range)
     if other.type == 'unit' then
-        ---@cast other Unit
         return self.handle:api_is_in_range(other.handle, range) or false
     else
-        ---@cast other Point
         -- TODO 见问题2
         ---@diagnostic disable-next-line: param-type-mismatch
         return self.handle:api_is_point_in_range(other.handle, range) or false

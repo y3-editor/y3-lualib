@@ -20,35 +20,30 @@ Extends('NPBehave.Node', "NPBehave.Tool.MethodDecorator")
 
 ---@diagnostic disable-next-line: undefined-field
 Node.__getter.CurrentState = function(self)
-    ---@cast self NPBehave.Node
     ---@diagnostic disable-next-line: invisible
     return self.currentState
 end
 
 ---@diagnostic disable-next-line: undefined-field
 Node.__getter.Blackboard = function(self)
-    ---@cast self NPBehave.Node
     ---@diagnostic disable-next-line: invisible
     return self.RootNode.Blackboard
 end
 
 ---@diagnostic disable-next-line: undefined-field
 Node.__getter.Clock = function(self)
-    ---@cast self NPBehave.Node
     ---@diagnostic disable-next-line: invisible
     return self.RootNode.Clock
 end
 
 ---@diagnostic disable-next-line: undefined-field
 Node.__getter.IsStopRequested = function(self)
-    ---@cast self NPBehave.Node
     ---@diagnostic disable-next-line: invisible
     return self.currentState == NPBehave.Enum.NodeState.StopRequested
 end
 
 ---@diagnostic disable-next-line: undefined-field
 Node.__getter.IsActive = function(self)
-    ---@cast self NPBehave.Node
     ---@diagnostic disable-next-line: invisible
     return self.currentState == NPBehave.Enum.NodeState.Active
 end

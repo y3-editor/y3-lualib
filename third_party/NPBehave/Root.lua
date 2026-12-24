@@ -16,14 +16,12 @@ end)
 
 ---@diagnostic disable-next-line: undefined-field
 Root.__getter.Blackboard = function(self)
-    ---@cast self NPBehave.Root
     ---@diagnostic disable-next-line: invisible
     return self._blackboard
 end
 
 ---@diagnostic disable-next-line: undefined-field
 Root.__getter.Clock = function(self)
-    ---@cast self NPBehave.Root
     ---@diagnostic disable-next-line: invisible
     return self._clock
 end

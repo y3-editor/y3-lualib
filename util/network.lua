@@ -284,7 +284,6 @@ function M:data_reader(callback)
             end
         end
         if math.type(what) == 'integer' then
-            ---@cast what integer
             if what <= 0 then
                 return ''
             end

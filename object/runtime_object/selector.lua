@@ -28,13 +28,10 @@ end
 ---@return self
 function M:in_range(cent, radius)
     if cent.type == 'unit' then
-        ---@cast cent Unit
         self._pos = cent:get_point()
     elseif cent.type == 'item' then
-        ---@cast cent Item
         self._pos = cent:get_point()
     else
-        ---@cast cent Point
         ---@private
         self._pos = cent
     end
