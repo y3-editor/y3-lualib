@@ -1,30 +1,56 @@
-package.path = './?.lua;./?/init.lua;' .. package.path
+local env = {}
+env._G = env
 
-package.preload['y3.game.lobby.result'] = function()
-    return dofile('game/lobby/result.lua')
+local function run_file(path)
+    local chunk = assert(loadfile(path, 't', env))
+    return chunk()
 end
-package.preload['y3.game.lobby.state'] = function()
-    return dofile('game/lobby/state.lua')
+
+local preload = {}
+local loaded = {}
+
+---@generic T: Lua.RequireName
+---@param name T
+---@return Lua.Module<T>
+local function require(name)
+    if loaded[name] == nil then
+        local loader = assert(preload[name], 'missing lobby test module: ' .. name)
+        local result = loader()
+        if result == nil then
+            result = true
+        end
+        loaded[name] = result
+    end
+    return loaded[name]
 end
-package.preload['y3.game.lobby.client'] = function()
-    return dofile('game/lobby/client.lua')
+
+env.require = require
+
+preload['y3.game.lobby.result'] = function()
+    return run_file('game/lobby/result.lua')
 end
-package.preload['y3.game.lobby'] = function()
-    return dofile('game/lobby/init.lua')
+preload['y3.game.lobby.state'] = function()
+    return run_file('game/lobby/state.lua')
 end
-package.preload['y3.game.lobby.eca'] = function()
-    return dofile('game/lobby/eca.lua')
+preload['y3.game.lobby.client'] = function()
+    return run_file('game/lobby/client.lua')
 end
-package.preload['y3.game.lobby.bob'] = function()
-    return dofile('game/lobby/bob.lua')
+preload['y3.game.lobby'] = function()
+    return run_file('game/lobby/init.lua')
 end
-package.preload['y3.game.lobby.service.client'] = function()
-    return dofile('game/lobby/service/client.lua')
+preload['y3.game.lobby.eca'] = function()
+    return run_file('game/lobby/eca.lua')
 end
-package.preload['y3.game.lobby.service.define'] = function()
+preload['y3.game.lobby.bob'] = function()
+    return run_file('game/lobby/bob.lua')
+end
+preload['y3.game.lobby.service.client'] = function()
+    return run_file('game/lobby/service/client.lua')
+end
+preload['y3.game.lobby.service.define'] = function()
     return {}
 end
-package.preload['y3.game.lobby.network.protocol'] = function()
+preload['y3.game.lobby.network.protocol'] = function()
     return {
         msgtype = {
             RPC_RETURN = 1,
@@ -39,7 +65,7 @@ package.preload['y3.game.lobby.network.protocol'] = function()
         },
     }
 end
-package.preload['y3.game.lobby.network.fsm'] = function()
+preload['y3.game.lobby.network.fsm'] = function()
     return {
         new = function()
             return {
@@ -56,7 +82,7 @@ package.preload['y3.game.lobby.network.fsm'] = function()
         end,
     }
 end
-package.preload['y3.game.lobby.proto.proto_helper'] = function()
+preload['y3.game.lobby.proto.proto_helper'] = function()
     return {
         load_all = function()
             return true
@@ -88,7 +114,7 @@ package.preload['y3.game.lobby.proto.proto_helper'] = function()
         end,
     }
 end
-package.preload['y3.game.lobby.network.message_handler'] = function()
+preload['y3.game.lobby.network.message_handler'] = function()
     return {
         new = function()
             return {
@@ -181,7 +207,7 @@ local expected_eca = {
 
 ---@class LobbyContract.GameAPI
 ---@field get_dungeon_info fun(): table
-_G.GameAPI = {
+env.GameAPI = {
     lua_get_start_args = function()
         return {}
     end,
@@ -211,7 +237,7 @@ local function capture_log(level, ...)
 end
 
 ---@class LobbyContract.Log
-_G.log = {
+env.log = {
     info = function(...)
         capture_log('info', ...)
     end,
@@ -227,10 +253,10 @@ _G.log = {
     end,
 }
 
-_G.Class = function(name)
+env.Class = function(name)
     local cls = {}
     cls.__name = name
-    _G[name] = cls
+    env[name] = cls
     setmetatable(cls, {
         __call = function(class_table, ...)
             local obj = setmetatable({}, { __index = class_table })
@@ -243,27 +269,27 @@ _G.Class = function(name)
     return cls
 end
 
-_G.New = function(name)
-    local cls = _G[name]
+env.New = function(name)
+    local cls = env[name]
     return function(...)
         return cls(...)
     end
 end
 
-_G.Delete = function(obj)
+env.Delete = function(obj)
     if obj and obj.__del then
         obj:__del()
     end
 end
 
-_G.IsValid = function(obj)
+env.IsValid = function(obj)
     return obj ~= nil
 end
 
-_G.Extends = function(_class_name, _parent_name, _init)
+env.Extends = function(_class_name, _parent_name, _init)
 end
 
-_G.y3 = {
+env.y3 = {
     json = {
         decode = function(_text)
             return {
@@ -402,23 +428,22 @@ _G.y3 = {
     },
 }
 
+setmetatable(env, { __index = _G })
 local lobby = require 'y3.game.lobby'
 local completion_listener = lobby.on_complete(function(payload)
     completion_payloads[#completion_payloads + 1] = payload
 end)
 local client = require 'y3.game.lobby.client'
 local state_api = require 'y3.game.lobby.state'
-local original_get_dungeon_info = GameAPI.get_dungeon_info
-local original_game = y3.game
+local original_get_dungeon_info = env.GameAPI.get_dungeon_info
 local endpoint_platform_env = 'prod'
 local endpoint_debug_mode = false
 local function get_endpoint_dungeon_info()
     return { env = endpoint_platform_env }
 end
-GameAPI.get_dungeon_info = get_endpoint_dungeon_info
+env.GameAPI.get_dungeon_info = get_endpoint_dungeon_info
 -- 精简测试桩只实现本场景使用的 Game 接口。
----@diagnostic disable-next-line: missing-fields
-y3.game = {
+env.y3.game = {
     is_debug_mode = function(_ignore_config)
         return endpoint_debug_mode
     end,
@@ -438,8 +463,8 @@ assert_equal(debug_pre_env, 'qa', 'debug mode overrides explicit endpoint_env wi
 local debug_default_ip, _, debug_default_env = client._resolve_endpoint_for_test()
 assert_equal(debug_default_ip, '42.186.215.253', 'debug mode defaults to the qa server address')
 assert_equal(debug_default_env, 'qa', 'missing endpoint_env still defaults to qa in debug mode')
-GameAPI.get_dungeon_info = original_get_dungeon_info
-y3.game = original_game
+env.GameAPI.get_dungeon_info = original_get_dungeon_info
+env.y3.game = nil
 local function install_fake_factory()
 client._set_factory_for_test(function(game_play_id, in_game, endpoint_env)
     factory_calls = factory_calls + 1
@@ -696,7 +721,7 @@ local all_event_listener = lobby.on_event(function(payload)
     all_event_payloads[#all_event_payloads + 1] = payload
 end)
 latest_client.event_callbacks[3].callback(nil, 'disconnect')
-local disconnected_payload = event_payloads[#event_payloads]
+local disconnected_payload = assert(event_payloads[#event_payloads], '未收到 connection_changed 事件')
 assert_equal(type(disconnected_payload), 'table', 'connection_changed 稳定载荷')
 assert_equal(disconnected_payload.event, 'connection_changed', 'connection_changed 事件名')
 assert_equal(disconnected_payload.source, 'lobby', 'connection_changed 来源')
@@ -783,8 +808,8 @@ all_event_listener.remove()
 
 client._reset_for_test()
 install_fake_factory()
-local raw_game_api = rawget(_G, 'GameAPI')
-local global_metatable = getmetatable(_G)
+local raw_game_api = rawget(env, 'GameAPI')
+local global_metatable = getmetatable(env)
 local injected_game_api = {
     get_dungeon_info = function()
         return {
@@ -794,15 +819,15 @@ local injected_game_api = {
         }
     end,
 }
-rawset(_G, 'GameAPI', nil)
-setmetatable(_G, {
+rawset(env, 'GameAPI', nil)
+setmetatable(env, {
     __index = function(_, key)
         if key == 'GameAPI' then
             return injected_game_api
         end
         local inherited_index = global_metatable and global_metatable.__index
         if type(inherited_index) == 'function' then
-            return inherited_index(_G, key)
+            return inherited_index(env, key)
         end
         if type(inherited_index) == 'table' then
             return inherited_index[key]
@@ -830,8 +855,8 @@ assert_contains(private_dungeon_log_output, '当前关卡口令', '游戏关卡�
 assert_contains(private_dungeon_log_output, 'token=current-dungeon-token', '当前关卡口令日志保留完整口令')
 assert_contains(private_dungeon_log_output, '加入口令请求', '提交加入口令时记录诊断日志')
 assert_contains(private_dungeon_log_output, 'token=<redacted>', '加入口令日志脱敏输入口令')
-setmetatable(_G, global_metatable)
-rawset(_G, 'GameAPI', raw_game_api)
+setmetatable(env, global_metatable)
+rawset(env, 'GameAPI', raw_game_api)
 client._reset_for_test()
 install_fake_factory()
 -- 故意使用不支持的 options 表，验证旧调用方式被拒绝。
@@ -1076,9 +1101,9 @@ assert_equal(merged_history[6].message, 'time-ten-beta', 'chat history missing s
 assert_equal(merged_history[7].message, 'time-ten-beta-stable', 'chat history missing sequence stable order')
 assert_equal(merged_history[8].message, 'time-twenty-alpha', 'chat history missing sequence time order #4')
 
-local saved_with_local = y3.player.with_local
+local saved_with_local = env.y3.player.with_local
 reset_contract_runtime()
-y3.player.with_local = function()
+env.y3.player.with_local = function()
 end
 local split_without_player = lobby.private_dungeon({
     level_id = 'missing-player',
@@ -1086,7 +1111,7 @@ local split_without_player = lobby.private_dungeon({
     max_player = 2,
 })
 assert_equal(split_without_player.code, 'local_player_missing', 'private_dungeon missing local player code')
-y3.player.with_local = saved_with_local
+env.y3.player.with_local = saved_with_local
 
 reset_contract_runtime()
 local connected_for_argument_boundaries = lobby.connect(TEST_GAME_PLAY_ID)
@@ -1332,7 +1357,7 @@ assert_equal(client.get(), latest_client, 'platform failure preserves runtime cl
 
 captured_logs = {}
 require 'y3.game.lobby.bob'
-local bob = New 'LobbyBob' (TEST_GAME_PLAY_ID)
+local bob = env.New 'LobbyBob' (TEST_GAME_PLAY_ID)
 assert_equal(bob.game_play_id, tostring(TEST_GAME_PLAY_ID), 'LobbyBob 使用传入玩法 ID')
 assert_equal(bob.game_play_id_num, TEST_GAME_PLAY_ID, 'LobbyBob 数字玩法 ID')
 bob._refreshing_player_info = true
@@ -1358,11 +1383,11 @@ end)
 assert_equal(propagated_player_error, 300123, 'get_player_info 透传 get_team_info 远端错误')
 
 do
-    local original_is_valid = IsValid
+    local original_is_valid = env.IsValid
     local bob_valid = true
     ---@param value any
     ---@return boolean
-    IsValid = function(value)
+    env.IsValid = function(value)
         if value == bob then
             return bob_valid
         end
@@ -1371,8 +1396,8 @@ do
     local function get_version_check_dungeon_info()
         return { env = 'prod' }
     end
-    GameAPI.get_dungeon_info = get_version_check_dungeon_info
-    y3.json.decode = function(_text)
+    env.GameAPI.get_dungeon_info = get_version_check_dungeon_info
+    env.y3.json.decode = function(_text)
         return {
             ['2.0'] = {
                 ['@metadata@'] = {
@@ -1390,8 +1415,7 @@ do
         }
         local remote_callback
         -- 精简测试桩只实现版本检查所需接口。
-        ---@diagnostic disable-next-line: missing-fields
-        y3.game = {
+        env.y3.game = {
             is_debug_mode = function(_ignore_config)
                 return false
             end,
@@ -1399,8 +1423,8 @@ do
                 remote_callback = callback
             end,
         }
-        _G['_SVN_VERSION'] = local_version
-        _G['_SVN_VERSION_INJECTION_STATUS'] = injection_status
+        env['_SVN_VERSION'] = local_version
+        env['_SVN_VERSION_INJECTION_STATUS'] = injection_status
         bob_valid = true
         bob:check_update(function(need_update)
             scenario.completion_count = scenario.completion_count + 1
@@ -1414,8 +1438,8 @@ do
     local pending = begin_version_check(nil, 'pending')
     assert_equal(pending.completion_count, 0, '本地版本注入 pending 时不应完成版本检查')
     assert_equal(type(frame_callbacks[pending.first_frame_index]), 'function', '本地版本注入 pending 时等待下一客户端帧')
-    _G['_SVN_VERSION'] = '2.5.24.762647'
-    _G['_SVN_VERSION_INJECTION_STATUS'] = 'ok'
+    env['_SVN_VERSION'] = '2.5.24.762647'
+    env['_SVN_VERSION_INJECTION_STATUS'] = 'ok'
     frame_callbacks[pending.first_frame_index]()
     assert_equal(pending.completion_count, 1, '本地版本注入完成后只完成一次版本检查')
     assert_equal(pending.need_update, false, '本地与远端版本一致时无需更新')
@@ -1424,8 +1448,8 @@ do
 
     local stale = begin_version_check('stale-version', 'pending')
     assert_equal(stale.completion_count, 0, '注入 pending 时不能使用残留的旧版本')
-    _G['_SVN_VERSION'] = '2.5.24.762647'
-    _G['_SVN_VERSION_INJECTION_STATUS'] = 'ok'
+    env['_SVN_VERSION'] = '2.5.24.762647'
+    env['_SVN_VERSION_INJECTION_STATUS'] = 'ok'
     frame_callbacks[stale.first_frame_index]()
     assert_equal(stale.completion_count, 1, '残留版本被新注入覆盖后完成检查')
     assert_equal(stale.need_update, false, '新注入版本一致时无需更新')
@@ -1447,7 +1471,7 @@ do
     local failed = begin_version_check(nil, 'failed: test')
     assert_equal(failed.completion_count, 1, '版本注入失败时立即完成检查')
     assert_equal(failed.need_update, false, '版本注入失败时按 fail-open 继续')
-    IsValid = original_is_valid
+    env.IsValid = original_is_valid
 end
 
 local client_api = require 'y3.game.lobby.service.client'
@@ -1460,7 +1484,7 @@ assert_not_contains(log_output, 'client-runtime-token-secret', '客户端日志�
 completion_listener.remove()
 do
     ---@type ECAHelper
-    local eca_helper = dofile('util/eca_helper.lua')
+    local eca_helper = run_file('util/eca_helper.lua')
     local calls = 0
     local event_name = 'lobby-contract-query'
     assert_equal(eca_helper.has_custom_event(event_name), false, 'ECA query rejects unregistered events')
