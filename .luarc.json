@@ -1,0 +1,17 @@
+{
+    "diagnostics.globals": [
+        "gameapi",
+        "globalapi",
+        "CreateMoverComponent",
+        "MoverSystem",
+        "Blackbox"
+    ],
+    "workspace.preloadFileSize": 5000,
+    "runtime.pathStrict": true,
+    "runtime.path": [
+        "../?.lua",
+        "../?/init.lua"
+    ],
+    "doc.privateName": ["__*"],
+    "runtime.unicodeName": true
+}
