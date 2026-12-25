@@ -1249,7 +1249,7 @@ function M:add_buff(data)
         Fix32(data.time or -1),
         Fix32(data.pulse or 0.0),
         data.stacks or 1,
-        data.data or nil
+        data.data or nil ---@diagnostic disable-line: type-param-mismatch
     )
     if not py_buff then
         return nil

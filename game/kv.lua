@@ -179,7 +179,7 @@ local function kv_load_from_key(kv_key, object_key, key, lua_type)
         error('不支持的类型：' .. lua_type)
     end
     local py_value = api(object_key, key)
-    if py_type == 'float' then
+    if py_type == 'float' and py_value ~= nil then
         py_value = py_value:float()
     end
     return py_value

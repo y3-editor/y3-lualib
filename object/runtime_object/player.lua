@@ -421,7 +421,7 @@ end
 ---表格型玩家存档数据
 ---@deprecated
 ---@param key integer 存档key
----@return table? table_value 表格型玩家存档数据
+---@return py.Table? table_value 表格型玩家存档数据
 function M:get_save_data_table(key)
     return self.handle:get_save_data_table_value(key)
 end
@@ -806,7 +806,7 @@ function M:request_random_pool(id, callback)
         local code = response['__random_pool_ret_code']
         local result = y3.helper.dict_to_table(response['__random_pool_result_dict'])
         xpcall(callback, log.error, code, result)
-    end, response)
+    end, response) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---请求使用商城道具
@@ -817,7 +817,7 @@ end
 function M:request_use_item(count, item_id, callback)
     GameAPI.lua_request_server_role_use_item(self.handle, count, item_id, function (_, suc)
         callback(suc)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---请求购买商城货币
@@ -858,7 +858,7 @@ function M:request_mall_goods_info(goods_id, callback)
             expiration_time = context['__mall_goods_expiration_time'],
             left_token = context['__float1']
         })
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---请求购买商城道具
@@ -872,7 +872,7 @@ function M:request_mall_purchase_goods(count, goods_id, callback)
             local error_code = context['__error_code']
             xpcall(callback, log.error, error_code == 0, error_code)
         end
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---请求生成随机数

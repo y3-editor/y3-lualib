@@ -399,7 +399,7 @@ function M.request_create_room(room_name, callback, mode_id, password)
         local room_info = context['__lua_table']
         room_info = M.convert_room_info(room_info)
         callback_with_error_code(callback, context, room_info)
-    end, {}, mode_id, password)
+    end, {}, mode_id, password) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---@class Steam.SimpleRoomInfo
@@ -490,7 +490,7 @@ function M.request_room_info(aid, callback)
         local info = context['__lua_table']
         M.convert_room_info(info)
         callback_with_error_code(callback, context, info)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求房间开始游戏
@@ -499,7 +499,7 @@ function M.request_room_start_game(callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_room_strat_game(function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】邀请玩家加入房间
@@ -509,7 +509,7 @@ function M.request_invite_join_room(aid, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_invite_player_join_room(aid, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】接受房间邀请
@@ -520,7 +520,7 @@ function M.reply_accpet_room_invite(aid, room_id, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_reply_room_invite(aid, room_id, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求交换房间槽位
@@ -530,7 +530,7 @@ function M.request_change_room_slot(slot, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_change_room_slot(slot, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求将房主转交给其他用户
@@ -540,7 +540,7 @@ function M.request_change_owner(aid, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_change_owner(aid, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求退出自己所在的房间
@@ -550,7 +550,7 @@ function M.request_exit_room(callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_exit_room(aid, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求从房间中踢出用户
@@ -560,7 +560,7 @@ function M.request_kick_from_room(aid, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_kick_from_room(aid, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求修改房间中某个槽位的状态
@@ -571,7 +571,7 @@ function M.request_change_slot_state(slot, state, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_set_site_state(slot, state, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求修改房间密码
@@ -581,7 +581,7 @@ function M.request_change_room_password(password, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_server_change_room_password(password or '', function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】请求修改房间名字
@@ -591,7 +591,7 @@ function M.request_change_room_name(name, callback)
     ---@diagnostic disable-next-line: undefined-field
     GameAPI.lua_request_change_room_name(name, function (context)
         callback_with_error_code(callback, context)
-    end, {})
+    end, {}) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---【异步】获取本地玩家在steam上使用的币种

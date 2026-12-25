@@ -633,7 +633,7 @@ function M.request_time(time_zone, callback)
         result.time_zone_stamp = time_zone_stamp
         result.time_zone = time_zone or 0
         xpcall(callback, log.error, result)
-    end, context)
+    end, context) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---获取初始化横向分辨率
@@ -715,7 +715,7 @@ end
 ---@param key string
 ---@return boolean
 function M.table_has_key(table, key)
-    return GameAPI.table_has_key(table, key)
+    return GameAPI.table_has_key(table, key) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---清空表
@@ -771,7 +771,7 @@ end
 ---加密表
 ---@param tab table 表
 function M.encrypt_table(tab)
-    GameAPI.encrypt_table(tab)
+    GameAPI.encrypt_table(tab) ---@diagnostic disable-line: type-param-mismatch
 end
 
 ---关闭localplayer的表现层跳字

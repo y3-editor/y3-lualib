@@ -247,8 +247,8 @@ function math.random_banned(...) end
 ---@class py.Dict: userdata
 ---@field [any] any
 
----@diagnostic disable-next-line: duplicate-doc-alias
----@alias py.Table table
+---@class py.Table: userdata
+---@field [any] any
 
 ---@param message string
 function upload_traceback(message) end

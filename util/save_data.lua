@@ -93,158 +93,36 @@ function M.save_string(player, slot, value)
     player.handle:set_save_data_str_value(slot, value)
 end
 
----@type table<Player, table<integer, [table, boolean]>>
+local cover_error = '存档不再支持整表覆盖，请使用 y3.save_data.load_table(player, slot) 获取存档表并直接修改字段。'
+
+---@type table<Player, table<integer, table>>
 M.player_tables = y3.util.multiTable(2)
 
 ---获取玩家的存档数据（表）。修改这个表中的字段会自动更新到存档中。
----> 编辑器已经不再支持允许覆盖模式。
 ---@param player Player
 ---@param slot integer
----@param disable_cover? boolean # 是否禁用覆盖，必须和存档设置中的一致（默认为 `true`)
+---@param disable_cover? boolean # 只支持省略或传 true，传 false 会报错。
 ---@return table
 function M.load_table(player, slot, disable_cover)
-    if disable_cover == nil then
-        disable_cover = true
+    if disable_cover == false then
+        error(cover_error, 2)
     end
-    local last_table = M.player_tables[player][slot]
-    if last_table then
-        if last_table[2] == disable_cover then
-            return last_table[1]
-        end
-        error('存档的覆盖类型设置与上次不一致！')
-    end
-    local data
-    if disable_cover then
+    local slots = M.player_tables[player]
+    local data = slots[slot]
+    if not data then
         data = M.load_table_with_cover_disable(player, slot)
-    else
-        data = M.load_table_with_cover_enable(player, slot)
+        slots[slot] = data
     end
-    M.player_tables[player][slot] = { data, disable_cover }
     return data
 end
 
----@private
----@type table<Player, table<integer, { timer: LocalTimer, table: table }>>
-M.save_table_pool = {}
-
----保存玩家的存档数据（表），存档设置中必须使用允许覆盖模式。  
----> 编辑器已经不再支持允许覆盖模式，因此这个函数已经没有用了。
+---整表覆盖已停用，请直接修改 load_table 返回的存档表。
 ---@deprecated
 ---@param player Player
 ---@param slot integer
 ---@param t table
 function M.save_table(player, slot, t)
-    ---@diagnostic disable-next-line: deprecated
-    if player ~= y3.player.get_local() then
-        return
-    end
-    assert(type(t) == 'table', '数据类型必须是表！')
-    M.want_to_save = t
-    local pools = M.save_table_pool[player]
-    if not pools then
-        pools = {}
-        M.save_table_pool[player] = pools
-    end
-    local pool = pools[slot]
-    if pool then
-        pool.table = t
-        return
-    end
-    pool = { table = t }
-    pools[slot] = pool
-    pool.timer = y3.ltimer.wait(0.1, function ()
-        pools[slot] = nil
-        local data = pool.table
-        player.handle:set_save_data_table_value(slot, y3.proxy.raw(data) or data)
-        M.upload_save_data(player)
-    end)
-end
-
----@private
----@type table<Player, LocalTimer>
-M.upload_timer_map = {}
-
----@private
----@param player Player
-function M.upload_save_data(player)
-    local timer = M.upload_timer_map[player]
-    if timer then
-        return
-    end
-    M.upload_timer_map[player] = y3.ltimer.wait(0.1, function ()
-        M.upload_timer_map[player] = nil
-        player.handle:upload_save_data()
-        log.info('自动保存存档：', player)
-    end)
-end
-
-y3.game:event_on('$Y3-即将切换关卡', function ()
-    for _, timer in pairs(M.upload_timer_map) do
-        timer:execute()
-    end
-    for _, pools in pairs(M.save_table_pool) do
-        for _, pool in pairs(pools) do
-            pool.timer:execute()
-        end
-    end
-end)
-
----@private
----@param player Player
----@param slot integer
----@return table
-function M.load_table_with_cover_enable(player, slot)
-    local save_data = player.handle:get_save_data_table_value(slot) or {}
-    local create_proxy
-
-    ---@type Proxy.Config
-    local proxy_config = {
-        anySetter = function (self, raw, key, value, config, custom)
-            if custom >= 3 and type(value) == 'table' then
-                error('存档表最多只支持3层嵌套')
-            end
-            if type(key) ~= 'string'
-            and math.type(key) ~= 'integer' then
-                error('存档的key必须是字符串或者整数')
-            end
-            value = y3.helper.as_lua(value)
-            local vtype = type(value)
-            if  vtype ~= 'nil'
-            and vtype ~= 'string'
-            and vtype ~= 'boolean'
-            and vtype ~= 'number'
-            and vtype ~= 'table' then
-                error('存档的值只能是基础类型或表')
-            end
-            if vtype == 'table' and y3.proxy.raw(value) then
-                value = y3.proxy.raw(value)
-            end
-            raw[key] = value
-
-            ---@diagnostic disable-next-line: deprecated
-            M.save_table(player, slot, save_data)
-        end,
-        anyGetter = function (self, raw, key, config, custom)
-            local value = raw[key]
-            if type(value) == 'table' then
-                return create_proxy(value, custom + 1)
-            end
-            return y3.helper.as_lua(value)
-        end
-    }
-
-    function create_proxy(raw, level)
-        if M.table_cache[raw] then
-            return M.table_cache[raw]
-        end
-        local v = y3.proxy.new(raw, proxy_config, level)
-        M.table_cache[raw] = v
-        return v
-    end
-
-    local proxy_save_data = create_proxy(save_data, 0)
-
-    return proxy_save_data
+    error(cover_error, 2)
 end
 
 ---@private

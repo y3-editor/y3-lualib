@@ -1475,4 +1475,15 @@ function M:set_effect_play_speed(play_speed)
     GameAPI.set_ui_effect_play_speed(self.player.handle, self.handle, play_speed)
 end
 
+---为该玩家循环播放视频。
+---@param url string # 视频文件名
+function M:play_video(url)
+    GameAPI.play_ui_video(self.player.handle, url, 0.1, 0.2, 2, true)
+end
+
+---停止该玩家正在播放的视频。
+function M:stop_video()
+    GameAPI.stop_ui_video(self.player.handle)
+end
+
 return M
