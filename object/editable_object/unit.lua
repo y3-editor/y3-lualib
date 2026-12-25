@@ -1767,6 +1767,7 @@ end
 ---获取单位的队伍
 ---@return py.Camp team 获取单位的队伍
 function M:get_team()
+    ---@diagnostic disable-next-line: type-cast-mismatch
     return self.handle:api_get_camp() or 0--[[@as py.Camp]]
 end
 
