@@ -21,7 +21,7 @@ end)
 ---@return self
 function Wait:__init(data)
     self._seconds = data.seconds or -1
-    self._randomVariance = data.randomVariance
+    self._randomVariance = data.randomVariance or -1
     self._blackboardKey = data.blackboardKey
     self._callback = data.callback
     return self
@@ -38,7 +38,7 @@ function Wait:DoStart()
             seconds = self._callback()
         end
     end
-    if seconds < 0 then
+    if not seconds or seconds < 0 then
         seconds = 0
     end
     if self._randomVariance >= 0 then

@@ -105,7 +105,7 @@ function M.init()
     end
     M._inited = true
     ---@private
-    M.log = io.open(script_path:match('^(.-)%?') .. '/.log/gctrace.log', 'w+b')
+    M.log = io.open((script_path:match('^(.-)%?') or '.') .. '/.log/gctrace.log', 'w+b')
         or  io.open('gctrace.log', 'w+b')
 
     local file = M.log

@@ -9,6 +9,8 @@
 ---@operator mod:  XDouble
 ---@operator pow:  XDouble
 ---@operator idiv: XDouble
+---@operator lt(XDouble | number): boolean
+---@operator le(XDouble | number): boolean
 local M = {}
 
 ---@param num y3.Number | string

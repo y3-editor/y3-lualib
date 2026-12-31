@@ -67,6 +67,8 @@ function M:__init(time, mode, count, on_timer)
     self.include_name = y3.reload.getCurrentIncludeName()
     self.init_ms = cur_ms
     self.init_frame = cur_frame
+    self.start_ms = cur_ms
+    self.start_frame = cur_frame
 
     M.all_timers[id] = self
 
@@ -208,6 +210,7 @@ function M:resume()
     end
     self.pausing = false
     if self.mode == 'second' then
+        ---@cast self.paused_at_ms number?~
         local paused_ms = cur_ms - self.paused_at_ms
         self.paused_ms = self.paused_ms + paused_ms
         self.total_paused_ms = self.total_paused_ms + paused_ms
@@ -241,6 +244,7 @@ function M:get_elapsed_time()
         return (self.target_ms - self.start_ms - self.paused_ms) / 1000.0
     end
     if self.pausing then
+        ---@cast self.paused_at_ms number?~
         return (self.paused_at_ms - self.start_ms - self.paused_ms) / 1000.0
     end
     return (cur_ms - self.start_ms - self.paused_ms) / 1000.0
@@ -273,10 +277,11 @@ end
 -- 获取剩余时间
 ---@return number
 function M:get_remaining_time()
-    if self.removed or self.waking_up then
+    if self.mode ~= 'second' or self.removed or self.waking_up then
         return 0.0
     end
     if self.pausing then
+        ---@cast self.paused_at_ms number?~
         return (self.target_ms - self.paused_at_ms) / 1000.0
     end
     return (self.target_ms - cur_ms) / 1000.0
@@ -285,7 +290,7 @@ end
 --获取剩余帧数
 ---@return integer
 function M:get_remaining_frame()
-    if self.removed or self.waking_up then
+    if self.mode ~= 'frame' or self.removed or self.waking_up then
         return 0
     end
     if self.pausing then

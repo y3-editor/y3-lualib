@@ -56,7 +56,7 @@ if role_log_name == '' then
     role_log_name = 'unknown'
 end
 local log_name = ('lua_player%02d_%s.log'):format(role_id, role_log_name)
-local log_file = io_open(script_path:match('^(.-)%?') .. '/.log/' .. log_name, 'w+b')
+local log_file = io_open((script_path:match('^(.-)%?') or '.') .. '/.log/' .. log_name, 'w+b')
             or   io_open(log_name, 'w+b')
 if log_file then
     log_file:setvbuf 'no'

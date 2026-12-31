@@ -83,7 +83,7 @@ local function warnBroadcastStateOnce(msg)
         return
     end
     broadcastStateWarned = true
-    log.warn('sync.lua', '读取同步广播状态失败，按可发处理: %s' % tostring(msg))
+    log.warn('sync.lua', '读取同步广播状态失败，按可发处理: ' .. tostring(msg))
 end
 
 ---@return integer # 0=可发 1=追帧暂缓 2=观战/录像不参与

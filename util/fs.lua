@@ -76,7 +76,7 @@ function M.save(fileName, content)
     if not fname then
         return false, err
     end
-    local f, err = io.open(script_path:match('^(.-)%?') .. '/' .. fname, 'wb')
+    local f, err = io.open((script_path:match('^(.-)%?') or '.') .. '/' .. fname, 'wb')
     if not f then
         f, err = io.open(fname, 'wb')
         if not f then

@@ -14,30 +14,22 @@ local function dofile(filename)
     return assert(load(str, "=(debugger.lua)"))(filename)
 end
 
-local function isDebuggerValid()
-    if arg['lua_multi_mode'] == 'true' then
-        local id = GameAPI.get_client_role():get_role_id_num()
-        for i in arg['lua_multi_debug_players']:gmatch('%d+') do
-            if tonumber(i) == id then
-                return true
-            end
-        end
-        return false
-    end
-    return true
-end
-
 local function getDebuggerPort()
     if arg['lua_multi_mode'] == 'true' then
-        local id = GameAPI.get_client_role():get_role_id_num()
-        return 12399 - id
-    else
-        if arg['env'] == "server" then
-            return 12499
-        else
-            return 12399
+        local role = GameAPI.get_client_role()
+        local id = role and role:get_role_id_num()
+        if not id then return nil end
+        for i in (arg['lua_multi_debug_players'] or ''):gmatch('%d+') do
+            if tonumber(i) == id then
+                return 12399 - id
+            end
         end
+        return nil
     end
+    if arg['env'] == "server" then
+        return 12499
+    end
+    return 12399
 end
 
 local function waitDebugger(forceWait)
@@ -45,21 +37,21 @@ local function waitDebugger(forceWait)
     or arg['lua_multi_wait_debugger'] == 'true'
     or forceWait then
         do
-            local _ <close> = io.open(script_path:match('^(.-)%?') .. '/.log/wait_debugger', 'w')
+            local _ <close> = io.open((script_path:match('^(.-)%?') or '.') .. '/.log/wait_debugger', 'w')
         end
         LDBG:event 'wait'
     end
 end
 
 pcall(function ()
-    if not isDebuggerValid() then
+    local port = getDebuggerPort()
+    if not port then
         return
     end
 
     local path = getInnerDebugger()
     local dbg = dofile(path .. "/script/debugger.lua")
 
-    local port = getDebuggerPort()
     LDBG = dbg:start("127.0.0.1:" .. tostring(port))
     if not LDBG then
         return

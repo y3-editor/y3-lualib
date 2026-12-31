@@ -1273,11 +1273,12 @@ function M:_start_match(game_mode, score, done)
         if self.team_info then
             log.debug('【BOB】在队伍中')
             if not score then
-                score = 0
-                for _, player_info in ipairs(self.team_info.members) do
-                    score = score + player_info.score
+                local members = self.team_info.members
+                local total = 0
+                for _, player_info in ipairs(members) do
+                    total = total + player_info.score
                 end
-                score = score // #self.team_info.members
+                score = #members > 0 and total // #members or self.score
                 log.debug('【BOB】没有设置分数，使用队伍平均分', score)
             end
             log.debug('【BOB】Match_startMatch', self.team_info.team_id, score, true, y3.inspect(match_info))

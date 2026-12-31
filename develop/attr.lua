@@ -22,8 +22,7 @@ end
 ---@alias Develop.Attr.Condition fun(unit: Unit, value: number): boolean
 
 ---@param str string
----@return Develop.Attr.Condition?
----@return string?
+---@return ...[Develop.Attr.Condition, string] | ...[nil, string]
 local function compileConditionString(str)
     local firstToken = str:match('^%s*([=<>~]+)')
     if not firstToken then
@@ -109,8 +108,7 @@ function API.create(unit, attr)
 end
 
 ---@param value Develop.Attr.Accept
----@return Develop.Attr.Condition?
----@return string?
+---@return ...[Develop.Attr.Condition, string?] | ...[nil, string]
 function API.compileCondition(value)
     if type(value) == 'function' then
         return value, nil
