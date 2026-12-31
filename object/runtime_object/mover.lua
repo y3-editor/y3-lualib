@@ -125,28 +125,32 @@ function M.wrap_callbacks(mover_unit, mover_data)
         on_hit = function ()
             local py_unit = GameAPI.get_mover_collide_unit()
             local unit = y3.unit.get_by_handle(py_unit)
-            xpcall(mover_data.on_hit, log.error, mover, unit)
+            local callback = mover_data.on_hit
+            if callback and unit then xpcall(callback, log.error, mover, unit) end
         end
     end
 
     local on_block
     if mover_data.on_block and mover_unit.type ~= 'particle' then
         on_block = function ()
-            xpcall(mover_data.on_block, log.error, mover)
+            local callback = mover_data.on_block
+            if callback then xpcall(callback, log.error, mover) end
         end
     end
 
     local on_finish
     if mover_data.on_finish then
         on_finish = function ()
-            xpcall(mover_data.on_finish, log.error, mover)
+            local callback = mover_data.on_finish
+            if callback then xpcall(callback, log.error, mover) end
         end
     end
 
     local on_break
     if mover_data.on_break then
         on_break = function ()
-            xpcall(mover_data.on_break, log.error, mover)
+            local callback = mover_data.on_break
+            if callback then xpcall(callback, log.error, mover) end
         end
     end
 
@@ -192,7 +196,7 @@ function M.wrap_internal_callbacks(mover_data)
         mover_data.on_hit = function (unit_id)
             -- local py_unit = GameAPI.get_mover_collide_unit()
             local unit = y3.unit.get_by_id(unit_id)
-            xpcall(hit_func, log.error, mover, unit)
+            if unit then xpcall(hit_func, log.error, mover, unit) end
         end
     end
 

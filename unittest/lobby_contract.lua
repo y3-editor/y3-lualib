@@ -1058,6 +1058,7 @@ local team_query = lobby.get_team_info(99003)
 assert_equal(team_query.accepted, true, 'get_team_info no-team query accepted')
 latest_client.get_team_info_callback(nil, nil)
 local _, team_query_payload = count_completion(team_query.request_id)
+assert(team_query_payload, 'get_team_info no-team completion missing')
 assert_equal(team_query_payload.success, true, 'get_team_info no-team query succeeds')
 assert_equal(team_query_payload.result_data.has_team, false, 'get_team_info no-team result flag')
 
@@ -1066,6 +1067,7 @@ local missing_player_query = lobby.get_player_info(99004)
 assert_equal(missing_player_query.accepted, true, 'get_player_info missing query accepted')
 latest_client.get_player_info_callback(nil, nil)
 local _, missing_player_payload = count_completion(missing_player_query.request_id)
+assert(missing_player_payload, 'get_player_info missing completion missing')
 assert_equal(missing_player_payload.success, false, 'get_player_info missing query fails')
 assert_equal(missing_player_payload.code, 'player_not_found', 'get_player_info missing code')
 
@@ -1073,6 +1075,7 @@ local remote_player_query = lobby.get_player_info(99005)
 assert_equal(remote_player_query.accepted, true, 'get_player_info remote error query accepted')
 latest_client.get_player_info_callback(nil, 'remote-string-error')
 local _, remote_player_payload = count_completion(remote_player_query.request_id)
+assert(remote_player_payload, 'get_player_info remote error completion missing')
 assert_equal(remote_player_payload.code, 'rpc_failed', 'get_player_info remote error code')
 assert_equal(remote_player_payload.result_data.remote_error_code, 'remote-string-error', 'get_player_info preserves original remote error')
 
@@ -1408,6 +1411,7 @@ do
     end
 
     local function begin_version_check(local_version, injection_status)
+        ---@type { completion_count: integer, need_update?: boolean, first_frame_index: integer }
         local scenario = {
             completion_count = 0,
             need_update = nil,

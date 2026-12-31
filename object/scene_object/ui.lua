@@ -1267,7 +1267,7 @@ end
 ---@return UI
 function M:set_cursor(player, state, key)
     player.handle:api_set_role_cursor(
-        y3.const.CursorState[state],
+        y3.const.CursorState[state] --[[@as py.CursorState]],
         key
     )
     return self

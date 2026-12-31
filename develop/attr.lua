@@ -62,14 +62,15 @@ function Watch:__init(attr, value, callback)
     if not condition then
         error(description or "无效的属性条件")
     end
-    self.condition = condition
+    local check = condition
+    self.condition = check
     self.conditionStr = description
     self.callback = callback
-    self.isSatisfied = condition(attr.unit, attr.unit:get_attr(attr.attr))
+    self.isSatisfied = check(attr.unit, attr.unit:get_attr(attr.attr))
 
     local unit = attr.unit
     self.trigger = unit:event('单位-属性变化', y3.const.UnitAttr[attr.attr], function (trg, data)
-        local suc, result = xpcall(condition, log.error, unit, unit:get_attr(attr.attr))
+        local suc, result = xpcall(check, log.error, unit, unit:get_attr(attr.attr))
         if not suc then
             trg:remove()
             return

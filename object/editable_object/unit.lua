@@ -129,14 +129,14 @@ end
 ---@param type y3.Const.AbilityType | y3.Const.AbilityTypeAlias 技能类型
 ---@param ability_key py.AbilityKey 物编id
 function M:remove_abilitiy_by_key(type, ability_key)
-    self.handle:api_remove_abilities_in_type(y3.const.AbilityType[type] or type, ability_key)
+    self.handle:api_remove_abilities_in_type(y3.const.AbilityType[type] or type --[[@as y3.Const.AbilityType]], ability_key)
 end
 
 --移除技能(指定类型)
 ---@param type y3.Const.AbilityType | y3.Const.AbilityTypeAlias 技能类型
 ---@param ability_key py.AbilityKey 物编id
 function M:remove_ability_by_key(type, ability_key)
-    self.handle:api_remove_abilities_in_type(y3.const.AbilityType[type] or type, ability_key)
+    self.handle:api_remove_abilities_in_type(y3.const.AbilityType[type] or type --[[@as y3.Const.AbilityType]], ability_key)
 end
 
 ---单位添加物品
@@ -144,7 +144,7 @@ end
 ---@param slot_type? y3.Const.ShiftSlotTypeAlias 槽位类型
 ---@return Item?
 function M:add_item(item_id, slot_type)
-    local py_item = self.handle:api_add_item(item_id, y3.const.ShiftSlotType[slot_type])
+    local py_item = self.handle:api_add_item(item_id, y3.const.ShiftSlotType[slot_type] --[[@as py.SlotType?]])
     if not py_item then
         return nil
     end
@@ -164,7 +164,7 @@ end
 ---@param index? integer 槽位
 ---@param force? boolean 是否强制移动，`true`: 如果目标有物品，则移动到另一个空格中；`false`: 如果目标有物品，则要移动的物品会掉落
 function M:shift_item(item, type, index, force)
-    self.handle:api_shift_item_new(item.handle, y3.const.ShiftSlotType[type], index or 0, force or false)
+    self.handle:api_shift_item_new(item.handle, y3.const.ShiftSlotType[type] --[[@as py.SlotType]], index or 0, force or false)
 end
 
 -- 交换物品
@@ -173,7 +173,7 @@ end
 ---@param type y3.Const.ShiftSlotTypeAlias
 ---@param index integer 槽位
 function M:exchange_item(item, type, index)
-    self.handle:api_shift_item(item.handle, y3.const.ShiftSlotType[type], index)
+    self.handle:api_shift_item(item.handle, y3.const.ShiftSlotType[type] --[[@as py.SlotType]], index)
 end
 
 ---获取指定类型的所有技能
@@ -260,7 +260,7 @@ end
 ---@param id py.AbilityKey 物编id
 ---@return Ability? ability 技能
 function M:find_ability(type, id)
-    local py_ability = self.handle:api_get_ability_by_type(y3.const.AbilityType[type] or type, id)
+    local py_ability = self.handle:api_get_ability_by_type((y3.const.AbilityType[type] or type) --[[@as py.AbilityType]], id)
     if not py_ability then
         return nil
     end
@@ -306,7 +306,7 @@ end
 ---@param slot integer 位置
 ---@return Item? item 物品
 function M:get_item_by_slot(type, slot)
-    local py_item = self.handle:api_get_item_by_slot(y3.const.ShiftSlotType[type] or type, slot)
+    local py_item = self.handle:api_get_item_by_slot((y3.const.ShiftSlotType[type] or type) --[[@as py.SlotType]], slot)
     if not py_item then
         return nil
     end
@@ -441,14 +441,14 @@ end
 ---添加状态
 ---@param state_enum integer|y3.Const.UnitEnumState 状态名
 function M:add_state(state_enum)
-    self.handle:api_add_state(y3.const.UnitEnumState[state_enum] or state_enum)
+    self.handle:api_add_state(y3.const.UnitEnumState[state_enum] or state_enum --[[@as integer]])
 end
 
 ---移除状态
 -- 只有移除次数等同添加次数时才能移除状态
 ---@param state_enum integer|y3.Const.UnitEnumState 状态名
 function M:remove_state(state_enum)
-    self.handle:api_remove_state(y3.const.UnitEnumState[state_enum] or state_enum)
+    self.handle:api_remove_state(y3.const.UnitEnumState[state_enum] or state_enum --[[@as integer]])
 end
 
 ---添加多个状态
@@ -469,7 +469,7 @@ end
 ---@param state_enum integer|y3.Const.UnitEnumState 状态名
 ---@return boolean?
 function M:has_state(state_enum)
-    return self.handle:api_has_state(y3.const.UnitEnumState[state_enum] or state_enum)
+    return self.handle:api_has_state(y3.const.UnitEnumState[state_enum] or state_enum --[[@as integer]])
 end
 
 ---添加状态
@@ -956,7 +956,7 @@ end
 ---设置血条样式
 ---@param bar_type integer | y3.Const.BloodBarType 血条样式
 function M:set_blood_bar_type(bar_type)
-    self.handle:api_set_blood_bar_type(y3.const.BloodBarType[bar_type] or bar_type)
+    self.handle:api_set_blood_bar_type(y3.const.BloodBarType[bar_type] or bar_type --[[@as integer]])
 end
 
 ---设置血条文本
@@ -1943,7 +1943,7 @@ end
 ---@param collision_layer integer | y3.Const.CollisionLayers 碰撞类型
 ---@return boolean # 是否拥有指定碰撞类型
 function M:has_move_collision(collision_layer)
-    return self.handle:api_get_move_collision(y3.const.CollisionLayers[collision_layer] or collision_layer) or false
+    return self.handle:api_get_move_collision(y3.const.CollisionLayers[collision_layer] or collision_layer --[[@as integer]]) or false
 end
 
 ---设置单位是否计算某种碰撞类型
@@ -2017,7 +2017,7 @@ function M:damage(data)
         -- TODO 参考问题3
         ---@diagnostic disable-next-line: param-type-mismatch
         data.target.handle,
-        y3.const.DamageTypeMap[data.type] or data.type,
+        y3.const.DamageTypeMap[data.type] or data.type --[[@as integer]],
         Fix32(data.damage),
         data.text_type ~= nil,
         nil,
@@ -2028,7 +2028,7 @@ function M:damage(data)
         data.socket or '',
         ---@diagnostic disable-next-line: param-type-mismatch
         y3.const.FloatTextType[data.text_type] or data.text_type or 'physics',
-        y3.const.FloatTextJumpType[data.text_track] or data.text_track or 0,
+        y3.const.FloatTextJumpType[data.text_track] or data.text_track --[[@as integer?]] or 0,
         data.attack_type or 0,
         data.pos_socket or ''
     )

@@ -123,10 +123,12 @@ function M:on_destroy() end
 ---@param callback fun(self: BasePanel, ...) 回调函数，第一个参数为面板实例
 function M:on_event(eventName, callback)
     -- 类级别调用：存储到类表上，attach 时自动注册
-    if not rawget(self, '__class_events') then
-        rawset(self, '__class_events', {})
+    local events = rawget(self, '__class_events')
+    if not events then
+        events = {}
+        rawset(self, '__class_events', events)
     end
-    table.insert(rawget(self, '__class_events'), {
+    table.insert(events, {
         event = eventName,
         callback = callback,
     })

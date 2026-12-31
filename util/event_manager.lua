@@ -1,7 +1,7 @@
 ---@class EventManager
 ---@field private object? table
 ---@field private event_map table<string, Event>
----@field private stack_list? LinkedTable
+---@field private stack_list? LinkedTable<{ [1]: Event.Name, [2]: any[]?, [integer]: any, n: integer }>
 ---@field private disable_once_triggers? Trigger[]
 ---@overload fun(object?: table): self
 local M = Class 'EventManager'

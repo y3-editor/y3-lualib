@@ -1,4 +1,4 @@
-﻿local work = require 'y3.game.lobby.service.client'
+local work = require 'y3.game.lobby.service.client'
 
 ---@diagnostic disable-next-line: deprecated
 local local_player = y3.player.get_local()
@@ -209,7 +209,7 @@ function M:is_valid()
 end
 
 ---@private
----@type fun(msg: string)?
+---@type fun(msg: string, errid: integer)?
 M.error_handler = nil
 
 ---@param handler fun(msg: string, errid: integer)
@@ -222,6 +222,7 @@ end
 ---@private
 function M:get_request_handler(id)
     if not self.request_handlers[id] then
+        ---@type { id: string, map: table, last_receiver?: Bob.Receiver, token_getter?: fun(value: any): any, callback?: fun(errid: integer, data: any, arg: any) }
         local handler = {
             id = id,
             map = {},

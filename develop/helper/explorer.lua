@@ -492,13 +492,13 @@ function M.createUnitButton(unit)
 end
 
 function M.createSelectingButton()
+    ---@type LinkedTable<Unit>
     local list = y3.linked_table.create()
 
     local node = y3.develop.helper.createTreeNode('选中单位', {
         icon = 'organization',
         onInit = function (node)
             local function updateSelecting()
-                ---@type Unit?
                 local first = list:getHead()
                 if first then
                     node.description = string.format('%s(%d)', first:get_name(), first:get_id())
@@ -543,7 +543,6 @@ function M.createSelectingButton()
         childsGetter = function (node)
             local childs = {}
 
-            ---@param unit Unit
             for unit in list:pairsSafe() do
                 if unit:is_exist() and #childs <= 10 then
                     childs[#childs+1] = M.createUnitButton(unit)

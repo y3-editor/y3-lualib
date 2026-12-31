@@ -152,22 +152,23 @@ end
 M.lockPrint = false
 
 ---@private
----@param level string
+---@param level Log.Level
 ---@param message string
 ---@param timeStamp string
 function M:applyPrint(level, message, timeStamp)
-    if self.option.print then
+    local printer = self.option.print
+    if printer then
         if M.lockPrint then
             return
         end
         M.lockPrint = true
-        pcall(self.option.print, level, message, timeStamp)
+        pcall(printer, level, message, timeStamp)
         M.lockPrint = false
     end
 end
 
 ---@private
----@param level string
+---@param level Log.Level
 ---@param exStack integer
 ---@param ... any
 ---@return string message

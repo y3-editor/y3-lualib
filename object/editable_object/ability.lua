@@ -586,7 +586,9 @@ end
 --获取技能图标
 ---@return py.Texture id 图片ID
 function M:get_icon()
-    return M.get_icon_by_key(self:get_key())
+    local key = self:get_key()
+    if not key then return 0 end
+    return M.get_icon_by_key(key)
 end
 
 ---获取技能类型公式属性

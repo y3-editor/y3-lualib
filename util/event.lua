@@ -1,8 +1,8 @@
 ---@class Event
 ---@field private event_name Event.Name
----@field private triggers_common LinkedTable
----@field private triggers_with_args? table<any, LinkedTable>
----@field private triggers_custom? table<any, LinkedTable>
+---@field private triggers_common LinkedTable<Trigger>
+---@field private triggers_with_args? table<any, LinkedTable<Trigger>>
+---@field private triggers_custom? table<any, LinkedTable<Trigger>>
 ---@field private wait_pushing? Trigger[]
 ---@field private wait_poping?  Trigger[]
 ---@overload fun(event_name: string): self
@@ -121,7 +121,7 @@ end
 
 ---@private
 ---@param args? any[]
----@return LinkedTable?
+---@return LinkedTable<Trigger>?
 ---@return 'none' | 'custom' | 'array'
 ---@return any
 function M:get_target_triggers(args)
@@ -143,7 +143,6 @@ function M:has_matched_trigger(args)
     if not triggers then
         return false
     end
-    ---@param trigger Trigger
     for trigger in triggers:pairsFast() do
         if trigger:is_match_args(args, mode, target) then
             return true
@@ -160,7 +159,6 @@ function M:notify(event_args, ...)
         return
     end
     self.fire_lock = self.fire_lock + 1
-    ---@param trigger Trigger
     for trigger in triggers:pairsFast() do
         if trigger:is_match_args(event_args, mode, target) then
             trigger:execute(...)
@@ -179,7 +177,6 @@ function M:dispatch(event_args, ...)
         return
     end
     self.fire_lock = self.fire_lock + 1
-    ---@param trigger Trigger
     for trigger in triggers:pairsFast() do
         if trigger:is_match_args(event_args, mode, target) then
             local a, b, c, d = trigger:execute(...)

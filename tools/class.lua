@@ -701,7 +701,7 @@ end
 ---@return (fun(obj: any, ...))[]
 function Config:getInitCalls()
     self:buildInitPlan()
-    return self.initCalls
+    return assert(self.initCalls)
 end
 
 ---返回 __init 的执行顺序（菱形已去重），供 runDel 反序使用
@@ -709,7 +709,7 @@ end
 ---@return Class.Config[]
 function Config:getInitOrder()
     self:buildInitPlan()
-    return self.initOrder
+    return assert(self.initOrder)
 end
 
 ---@package

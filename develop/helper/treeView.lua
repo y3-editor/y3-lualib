@@ -274,16 +274,19 @@ function Node:changeVisible(visible)
     if visible then
         if not self._inited then
             self._inited = true
-            if self.optional.onInit then
-                xpcall(self.optional.onInit, log.error, self)
+            local onInit = self.optional.onInit
+            if onInit then
+                xpcall(onInit, log.error, self)
             end
         end
-        if self.optional.onVisible then
-            xpcall(self.optional.onVisible, log.error, self)
+        local onVisible = self.optional.onVisible
+        if onVisible then
+            xpcall(onVisible, log.error, self)
         end
     else
-        if self.optional.onInvisible then
-            xpcall(self.optional.onInvisible, log.error, self)
+        local onInvisible = self.optional.onInvisible
+        if onInvisible then
+            xpcall(onInvisible, log.error, self)
         end
     end
 end
@@ -291,11 +294,13 @@ end
 ---@param checked boolean
 function Node:changeChecked(checked)
     self._check = checked
-    if checked and self.optional.onCheck then
-        xpcall(self.optional.onCheck, log.error, self)
+    local onCheck = checked and self.optional.onCheck
+    if onCheck then
+        xpcall(onCheck, log.error, self)
     end
-    if not checked and self.optional.onUnCheck then
-        xpcall(self.optional.onUnCheck, log.error, self)
+    local onUnCheck = not checked and self.optional.onUnCheck
+    if onUnCheck then
+        xpcall(onUnCheck, log.error, self)
     end
 end
 
@@ -314,12 +319,14 @@ function Node:changeExpanded(expanded)
     end
     self._expanded = expanded
     if expanded then
-        if self.optional.onExpand then
-            xpcall(self.optional.onExpand, log.error, self)
+        local onExpand = self.optional.onExpand
+        if onExpand then
+            xpcall(onExpand, log.error, self)
         end
     else
-        if self.optional.onCollapse then
-            xpcall(self.optional.onCollapse, log.error, self)
+        local onCollapse = self.optional.onCollapse
+        if onCollapse then
+            xpcall(onCollapse, log.error, self)
         end
     end
 end
@@ -425,8 +432,9 @@ helper.registerMethod('clickTreeNode', function (params)
     ---@type integer
     local id = params.id
     local node = Node.nodeMap[id]
-    if node and node.optional.onClick then
-        xpcall(node.optional.onClick, log.error, node)
+    local onClick = node and node.optional.onClick
+    if onClick then
+        xpcall(onClick, log.error, node)
     end
 end)
 

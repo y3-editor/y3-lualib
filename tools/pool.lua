@@ -1,5 +1,8 @@
----@class Pool
----@field private pool table<any, integer>
+---@alias(local) Pool.Entry<T> [T, integer] | [nil, nil]
+
+---@class Pool<T = any>
+---@field private pool table<T, integer>
+---@field private order T[]
 ---@overload fun(): self
 local M = Class 'Pool'
 
@@ -29,7 +32,7 @@ function M:__decode(data)
 end
 
 -- 添加对象
----@param obj any
+---@param obj T
 ---@param w? integer
 function M:add(obj, w)
     if self.pool[obj] then
@@ -41,7 +44,7 @@ function M:add(obj, w)
 end
 
 -- 移除对象，请勿在遍历的过程中移除对象
----@param obj any
+---@param obj T
 function M:del(obj)
     self.pool[obj] = nil
     for i, v in ipairs(self.order) do
@@ -54,13 +57,13 @@ function M:del(obj)
 end
 
 -- 是否包含对象
----@param obj any
+---@param obj T
 ---@return boolean
 function M:has(obj)
     return self.pool[obj] ~= nil
 end
 
----@param other Pool
+---@param other Pool<T>
 function M:merge(other)
     for obj, w in other:pairs() do
         self:add(obj, w)
@@ -68,14 +71,14 @@ function M:merge(other)
 end
 
 -- 获取对象的权重
----@param obj any
+---@param obj T
 ---@return integer
 function M:get_weight(obj)
     return self.pool[obj] or 0
 end
 
 -- 修改对象的权重
----@param obj any
+---@param obj T
 ---@param w integer
 function M:set_weight(obj, w)
     assert(self.pool[obj])
@@ -83,7 +86,7 @@ function M:set_weight(obj, w)
 end
 
 -- 增加对象的权重
----@param obj any
+---@param obj T
 ---@param w integer
 function M:add_weight(obj, w)
     assert(self.pool[obj])
@@ -97,8 +100,8 @@ function M:clear()
 end
 
 -- 随机抽取一个对象
----@param filter? fun(obj: any): boolean
----@return any
+---@param filter? fun(obj: T): boolean
+---@return T?
 function M:random(filter)
     local valid = {}
     local total = 0
@@ -129,8 +132,8 @@ end
 
 -- 抽取多个随机对象，不重复
 ---@param num integer
----@param filter? fun(obj: any): boolean
----@return any[]
+---@param filter? fun(obj: T): boolean
+---@return T[]
 function M:random_n(num, filter)
     local total = {}
     for _, obj in ipairs(self.order) do
@@ -175,7 +178,7 @@ function M:dump()
 end
 
 -- 遍历池的对象
----@return fun(): (any, integer?)
+---@return fun(): (...Pool.Entry<T>)
 function M:pairs()
     local i = 0
     return function ()

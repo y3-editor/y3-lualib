@@ -15,9 +15,9 @@ local M = Class 'Ref'
 ---@type table<string, Ref>
 M.all_managers = {}
 
----@generic T: string
+---@generic T
 ---@param className `T`
----@param new fun(key: Ref.ValidKeyType, ...): T
+---@param new fun(key: Ref.ValidKeyType, ...): T?
 function M:__init(className, new)
     -- 用于管理的对象类名
     ---@private

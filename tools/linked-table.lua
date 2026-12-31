@@ -1,22 +1,28 @@
----@class LinkedTable
----@field package _left  table
----@field package _right table
+---@alias(local) LinkedTable.Cursor<T> T | LinkedTable.Head | LinkedTable.Tail
+
+---@class LinkedTable<T = any>
+---@field package _left  table<T | LinkedTable.Tail, T | LinkedTable.Head>
+---@field package _right table<T | LinkedTable.Head, T | LinkedTable.Tail>
 local M = {}
 M.__index = M
 
 ---@private
 M._size = 0
 
+---@class(local) LinkedTable.Head
+---@field [1] '<HEAD>'
 local HEAD = {'<HEAD>'}
+---@class(local) LinkedTable.Tail
+---@field [1] '<TAIL>'
 local TAIL = {'<TAIL>'}
 
----@param node any
+---@param node T?
 ---@return boolean
 function M:has(node)
     return self._left[node] ~= nil
 end
 
----@param node any
+---@param node T?
 ---@return boolean
 function M:isValidNode(node)
     if node == nil
@@ -27,8 +33,8 @@ function M:isValidNode(node)
     return true
 end
 
----@param node any
----@param afterWho any
+---@param node T? # nil 时返回 false，不会插入节点
+---@param afterWho T | LinkedTable.Head
 ---@return boolean
 function M:pushAfter(node, afterWho)
     if not self:isValidNode(node) then
@@ -50,8 +56,8 @@ function M:pushAfter(node, afterWho)
     return true
 end
 
----@param node any
----@param beforeWho any
+---@param node T? # nil 时返回 false，不会插入节点
+---@param beforeWho T | LinkedTable.Tail
 ---@return boolean
 function M:pushBefore(node, beforeWho)
     if node == nil then
@@ -64,7 +70,7 @@ function M:pushBefore(node, beforeWho)
     return self:pushAfter(node, left)
 end
 
----@param node any
+---@param node T?
 ---@return boolean
 function M:pop(node)
     if not self:isValidNode(node) then
@@ -85,20 +91,20 @@ function M:pop(node)
     return true
 end
 
----@param node any
+---@param node T? # nil 时返回 false，不会插入节点
 ---@return boolean
 function M:pushHead(node)
     return self:pushAfter(node, HEAD)
 end
 
----@param node any
+---@param node T? # nil 时返回 false，不会插入节点
 ---@return boolean
 function M:pushTail(node)
     return self:pushBefore(node, TAIL)
 end
 
----@param node any
----@return any
+---@param node? T | LinkedTable.Head
+---@return T?
 function M:getAfter(node)
     if node == nil then
         node = HEAD
@@ -110,13 +116,13 @@ function M:getAfter(node)
     return right
 end
 
----@return any
+---@return T?
 function M:getHead()
     return self:getAfter(HEAD)
 end
 
----@param node any
----@return any
+---@param node? T | LinkedTable.Tail
+---@return T?
 function M:getBefore(node)
     if node == nil then
         node = TAIL
@@ -128,7 +134,7 @@ function M:getBefore(node)
     return left
 end
 
----@return any
+---@return T?
 function M:getTail()
     return self:getBefore(TAIL)
 end
@@ -143,8 +149,8 @@ function M:popTail()
     return self:pop(self:getTail())
 end
 
----@param old any
----@param new any
+---@param old T
+---@param new T
 ---@return boolean
 function M:replace(old, new)
     if not self:isValidNode(old)
@@ -172,9 +178,10 @@ function M:getSize()
     return self._size
 end
 
----@param lt LinkedTable
----@param current any
----@return any
+---@generic T
+---@param lt LinkedTable<T>
+---@param current? LinkedTable.Cursor<T>
+---@return T?
 local function pairsLeftNode(lt, current)
     local node = lt._left[current or TAIL]
     if node == HEAD then
@@ -183,9 +190,10 @@ local function pairsLeftNode(lt, current)
     return node
 end
 
----@param lt LinkedTable
----@param current any
----@return any
+---@generic T
+---@param lt LinkedTable<T>
+---@param current? LinkedTable.Cursor<T>
+---@return T?
 local function pairsRightNode(lt, current)
     local node = lt._right[current or HEAD]
     if node == TAIL then
@@ -195,11 +203,11 @@ local function pairsRightNode(lt, current)
 end
 
 --遍历链表，速度较快，但不支持改变当前节点
----@param start any
+---@param start? T
 ---@param revert? boolean
----@return fun(lt: LinkedTable, current: any): any
----@return LinkedTable
----@return any
+---@return fun(lt: LinkedTable<T>, current?: LinkedTable.Cursor<T>): T?
+---@return LinkedTable<T>
+---@return LinkedTable.Cursor<T> | nil cursor # 起点的相邻节点，可能是内部哨兵
 function M:pairsFast(start, revert)
     if revert then
         if start ~= nil then
@@ -217,9 +225,9 @@ end
 --遍历链表，遍历到当前节点时已经确定下一个节点，
 --因此改变当前节点（如删除当前节点）
 --不会影响下一个要遍历的节点
----@param start any
+---@param start? T
 ---@param revert? boolean
----@return fun():any
+---@return fun(): T?
 function M:pairs(start, revert)
     if revert then
         if start == nil then
@@ -253,6 +261,9 @@ end
 --遍历节点，遍历开始前会先复制一份链表，
 --因此遍历过程中改变链表不会影响遍历结果，
 --但速度较慢
+---@param start? T
+---@param revert? boolean
+---@return fun(): T?
 function M:pairsSafe(start, revert)
     local nodes = {}
     for node in self:pairsFast(start, revert) do
@@ -265,7 +276,7 @@ function M:pairsSafe(start, revert)
     end
 end
 
----@param start any
+---@param start? T
 ---@param revert? boolean
 ---@return string
 function M:dump(start, revert)
@@ -283,9 +294,9 @@ function M:reset()
     self._size = 0
 end
 
----@param start any
+---@param start? T
 ---@param revert? boolean
----@return any[]
+---@return T[]
 function M:toArray(start, revert)
     local nodes = {}
     for node in self:pairsFast(start, revert) do

@@ -81,7 +81,7 @@ end)
 
 DESC:on_refresh('面板.标题.文本', function (ui, local_player)
     if current_ability then
-        ui:set_text(current_ability:get_name())
+        ui:set_text(current_ability:get_name() or '')
     elseif current_item then
         ui:set_text(current_item:get_name())
     else

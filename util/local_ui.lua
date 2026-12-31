@@ -285,8 +285,9 @@ function M:refresh_prefab(prefab_token, count, on_create, on_refresh)
         end
 
         for _, instance in ipairs(instances) do
-            if on_refresh then
-                xpcall(on_refresh, log.error, instance._main, local_player, instance)
+            local main = instance._main
+            if on_refresh and main then
+                xpcall(on_refresh, log.error, main, local_player, instance)
             end
             instance:refresh('*')
         end
