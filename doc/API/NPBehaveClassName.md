@@ -56,7 +56,7 @@
 # NPBehaveClassName.Decorator
 
 
-# NPBehaveClassName.Failer
+# NPBehaveClassName.Failure
 
 
 # NPBehaveClassName.Hook
